@@ -794,6 +794,7 @@
               <th>Produto</th>
               <th>Classe</th>
               <th>Quantidade</th>
+              <th>Qtd. mínima</th>
               <th>Preço unitário</th>
               <th>Validade</th>
             </tr>
@@ -828,6 +829,10 @@
       <div class="modal-field">
         <label for="campoQuantidade">Quantidade</label>
         <input type="number" id="campoQuantidade" min="0" placeholder="Ex: 10">
+      </div>
+      <div class="modal-field">
+        <label for="campoQuantidadeMinima">Quantidade mínima</label>
+        <input type="number" id="campoQuantidadeMinima" min="0" placeholder="Ex: 5">
       </div>
       <div class="modal-field">
         <label for="campoPreco">Preço unitário do produto</label>
@@ -979,6 +984,7 @@
   const campoNome = document.getElementById('campoNome');
   const campoClasse = document.getElementById('campoClasse');
   const campoQuantidade = document.getElementById('campoQuantidade');
+  const campoQuantidadeMinima = document.getElementById('campoQuantidadeMinima');
   const campoPreco = document.getElementById('campoPreco');
   const campoValidade = document.getElementById('campoValidade');
   const fecharModalProduto = document.getElementById('fecharModalProduto');
@@ -992,6 +998,10 @@
   const formClasse = document.getElementById('formClasse');
   const campoNovaClasse = document.getElementById('campoNovaClasse');
   const fecharModalClasse = document.getElementById('fecharModalClasse');
+
+  function temMinimo(p){
+    return p.quantidadeMinima !== null && p.quantidadeMinima !== undefined && p.quantidadeMinima !== '' && Number.isFinite(Number(p.quantidadeMinima));
+  }
 
   function formatarPreco(valor){
     return valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
@@ -1060,7 +1070,8 @@
         tr.addEventListener('click', () => selecionarProduto(produto.id));
       }
 
-      const estoqueBaixo = produto.quantidade <= 5;
+      // com quantidade mínima definida, o aviso aparece quando o estoque chega nela (ou abaixo)
+      const estoqueBaixo = temMinimo(produto) ? produto.quantidade <= produto.quantidadeMinima : produto.quantidade <= 5;
       const classeTag = produto.classe
         ? `<span class="class-tag">${escapeHtml(produto.classe)}</span>`
         : `<span class="class-tag sem-classe">Sem classe</span>`;
@@ -1069,6 +1080,7 @@
         <td>${escapeHtml(produto.nome)}${estoqueBaixo ? '<br><span class="prod-tag low">Estoque baixo</span>' : ''}</td>
         <td>${classeTag}</td>
         <td>${produto.quantidade}</td>
+        <td>${temMinimo(produto) ? produto.quantidadeMinima : '—'}</td>
         <td>${formatarPreco(produto.preco)}</td>
         <td>${formatarData(produto.validade)}</td>
       `;
@@ -1084,6 +1096,7 @@
     campoNome.value = '';
     preencherOpcoesClasse(classeAtiva !== 'Todos' ? classeAtiva : '');
     campoQuantidade.value = '';
+    campoQuantidadeMinima.value = '';
     campoPreco.value = '';
     campoValidade.value = '';
     abrirModalProduto();
@@ -1132,6 +1145,7 @@
       campoNome.value = produto.nome;
       preencherOpcoesClasse(produto.classe);
       campoQuantidade.value = produto.quantidade;
+      campoQuantidadeMinima.value = temMinimo(produto) ? produto.quantidadeMinima : '';
       campoPreco.value = produto.preco;
       campoValidade.value = produto.validade;
       abrirModalProduto();
@@ -1161,6 +1175,7 @@
       nome,
       classe: campoClasse.value || null,
       quantidade: parseInt(campoQuantidade.value) || 0,
+      quantidadeMinima: campoQuantidadeMinima.value === '' ? null : Math.max(0, parseInt(campoQuantidadeMinima.value) || 0),
       preco: parseFloat(campoPreco.value) || 0,
       validade: campoValidade.value,
     };

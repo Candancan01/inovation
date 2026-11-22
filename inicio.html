@@ -340,6 +340,41 @@
     .stats-grid{ grid-template-columns:1fr; }
   }
 
+  /* ===== Situação do estoque e alerta piscando ===== */
+  .tag.estavel{ background:#EAF3EC; color:var(--forest); }
+  .tag.mediana{ background:#FDF1DE; color:#8A5A00; }
+  .tag.preocupante{ background:#FBE8E4; color:var(--tomato); animation:piscaTag 1s ease-in-out infinite; }
+  .tag.zerada{ background:var(--charcoal); color:#fff; animation:piscaTag 1s ease-in-out infinite; }
+  @keyframes piscaTag{ 50%{ opacity:0.35; } }
+
+  .alerta-estoque{
+    display:none;
+    align-items:center;
+    gap:0.9rem;
+    margin-bottom:1.5rem;
+    padding:1rem 1.25rem;
+    border-radius:1rem;
+    border:2px solid var(--tomato);
+    background:#FBE8E4;
+    color:#9C3A26;
+    font-weight:800;
+    font-size:1rem;
+    animation:piscaAlerta 1s ease-in-out infinite;
+  }
+  .alerta-estoque.show{ display:flex; }
+  .alerta-estoque svg{ flex-shrink:0; }
+  .alerta-estoque small{ display:block; font-weight:700; font-size:0.85rem; margin-top:0.15rem; }
+  .alerta-estoque a{ margin-left:auto; flex-shrink:0; background:var(--tomato); color:#fff; padding:0.45rem 0.9rem; border-radius:999px; font-size:0.85rem; }
+  @keyframes piscaAlerta{
+    0%,100%{ background:#FBE8E4; border-color:var(--tomato); box-shadow:0 0 0 0 rgba(232,84,58,0.45); }
+    50%{ background:#F9C9BF; border-color:#C7402A; box-shadow:0 0 0 0.6rem rgba(232,84,58,0); }
+  }
+  .stat-card.piscando{ animation:piscaCard 1s ease-in-out infinite; border-color:var(--tomato); }
+  @keyframes piscaCard{ 50%{ background:#FBE8E4; } }
+
+  .resumo-situacao{ display:flex; flex-wrap:wrap; gap:0.5rem; margin-bottom:1rem; }
+  .resumo-situacao .tag{ animation:none; }
+
   input:focus-visible, .text-btn:focus-visible, .nav-item:focus-visible, .quick-btn:focus-visible{
     outline:3px solid var(--focus);
     outline-offset:2px;
@@ -422,6 +457,12 @@
 
     <main class="dashboard">
 
+      <div class="alerta-estoque" id="alertaEstoque" role="alert" aria-live="assertive">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none"><path d="M12 9v4M12 17h.01" stroke="#E8543A" stroke-width="2.2" stroke-linecap="round"/><path d="M10.3 3.9L2.4 18a1.8 1.8 0 001.6 2.6h16a1.8 1.8 0 001.6-2.6L13.7 3.9a1.8 1.8 0 00-3.4 0z" stroke="#E8543A" stroke-width="2.2" stroke-linejoin="round"/></svg>
+        <div><span id="alertaTexto"></span><small id="alertaDetalhe"></small></div>
+        <a href="estoque.html">Ver estoque</a>
+      </div>
+
       <div class="stats-grid">
         <div class="stat-card">
           <div class="stat-icon green">
@@ -431,7 +472,7 @@
           <div class="stat-label">Produtos cadastrados</div>
         </div>
 
-        <div class="stat-card">
+        <div class="stat-card" id="cardEstoqueBaixo">
           <div class="stat-icon red">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 9v4M12 17h.01" stroke="#E8543A" stroke-width="2" stroke-linecap="round"/><path d="M10.3 3.9L2.4 18a1.8 1.8 0 001.6 2.6h16a1.8 1.8 0 001.6-2.6L13.7 3.9a1.8 1.8 0 00-3.4 0z" stroke="#E8543A" stroke-width="2" stroke-linejoin="round"/></svg>
           </div>
@@ -458,7 +499,8 @@
 
       <div class="panels">
         <div class="panel">
-          <h2>Produtos com estoque baixo</h2>
+          <h2>Situação do estoque</h2>
+          <div class="resumo-situacao" id="resumoSituacao"></div>
           <div id="listaEstoqueBaixo"></div>
         </div>
 
@@ -538,7 +580,7 @@
   // ===== Dados do resumo: vêm das outras páginas (mesmas chaves do localStorage) =====
   const CHAVE_PRODUTOS = 'produtosMercadinho';
   const CHAVE_VENDAS = 'vendasMercadinho';
-  const LIMITE_ESTOQUE_BAIXO = 20;   // menos de 20 unidades = estoque baixo
+  const MINIMO_PADRAO = 20;          // usado só em produtos que ainda não têm "quantidade mínima"
   const MAX_LISTA_BAIXO = 8;
 
   const PRODUTOS_PADRAO = [
@@ -580,25 +622,71 @@
     ));
   }
 
+  // Situação de cada produto a partir da quantidade mínima definida em Produtos:
+  //   zerada      = 0 unidades
+  //   preocupante = na quantidade mínima ou abaixo
+  //   mediana     = até 70% acima da mínima (quase na mínima)
+  //   estável     = acima disso
+  const ROTULOS = { zerada: 'Zerada', preocupante: 'Preocupante', mediana: 'Mediana', estavel: 'Estável' };
+
+  function minimoDe(p){
+    const bruto = p.quantidadeMinima;
+    const valor = Number(bruto);
+    return (bruto !== null && bruto !== undefined && bruto !== '' && Number.isFinite(valor) && valor >= 0) ? valor : MINIMO_PADRAO;
+  }
+  function situacaoDe(p){
+    const qtd = Number(p.quantidade) || 0;
+    const minimo = minimoDe(p);
+    if(qtd <= 0) return 'zerada';
+    if(qtd <= minimo) return 'preocupante';
+    if(qtd <= Math.ceil(minimo * 1.7)) return 'mediana';
+    return 'estavel';
+  }
+
   function atualizarResumo(){
-    // --- Produtos e estoque baixo ---
+    // --- Produtos e situação do estoque ---
     const produtos = carregarProdutos();
-    const baixos = produtos
-      .filter(p => (Number(p.quantidade) || 0) < LIMITE_ESTOQUE_BAIXO)
-      .sort((a, b) => (Number(a.quantidade) || 0) - (Number(b.quantidade) || 0));
+    const ordem = { zerada: 0, preocupante: 1, mediana: 2, estavel: 3 };
+    const comSituacao = produtos
+      .map(p => ({ p, situacao: situacaoDe(p) }))
+      .sort((a, b) => ordem[a.situacao] - ordem[b.situacao] || (Number(a.p.quantidade) || 0) - (Number(b.p.quantidade) || 0));
+
+    const contagem = { zerada: 0, preocupante: 0, mediana: 0, estavel: 0 };
+    comSituacao.forEach(x => contagem[x.situacao]++);
+    const baixos = comSituacao.filter(x => x.situacao === 'zerada' || x.situacao === 'preocupante');
+    const atencao = comSituacao.filter(x => x.situacao !== 'estavel');
 
     document.getElementById('statProdutos').textContent = produtos.length;
-    document.getElementById('statEstoqueBaixo').textContent = baixos.length;
+    document.getElementById('statEstoqueBaixo').textContent = baixos.length;   // zerados + preocupantes
+    document.getElementById('cardEstoqueBaixo').classList.toggle('piscando', baixos.length > 0);
+
+    document.getElementById('resumoSituacao').innerHTML = ['estavel', 'mediana', 'preocupante', 'zerada']
+      .map(k => `<span class="tag ${k}">${ROTULOS[k]}: ${contagem[k]}</span>`).join('');
+
+    // --- Alerta piscando (preocupante ou zerado) ---
+    const alerta = document.getElementById('alertaEstoque');
+    if(baixos.length > 0){
+      const partes = [];
+      if(contagem.zerada) partes.push(`${contagem.zerada} produto(s) zerado(s)`);
+      if(contagem.preocupante) partes.push(`${contagem.preocupante} em nível preocupante`);
+      document.getElementById('alertaTexto').textContent = 'Atenção! Estoque baixo: ' + partes.join(' e ') + '.';
+      const nomes = baixos.slice(0, 5).map(x => x.p.nome);
+      document.getElementById('alertaDetalhe').textContent =
+        nomes.join(', ') + (baixos.length > 5 ? ` e mais ${baixos.length - 5}` : '');
+      alerta.classList.add('show');
+    } else {
+      alerta.classList.remove('show');
+    }
 
     const lista = document.getElementById('listaEstoqueBaixo');
-    if(baixos.length === 0){
-      lista.innerHTML = '<div class="list-row">Nenhum produto com estoque baixo.</div>';
+    if(atencao.length === 0){
+      lista.innerHTML = '<div class="list-row">Todos os produtos estão com a quantidade estável.</div>';
     } else {
-      lista.innerHTML = baixos.slice(0, MAX_LISTA_BAIXO).map(p =>
-        `<div class="list-row">${escapeHtml(p.nome)} <span class="tag low">${Number(p.quantidade) || 0} unid.</span></div>`
+      lista.innerHTML = atencao.slice(0, MAX_LISTA_BAIXO).map(({ p, situacao }) =>
+        `<div class="list-row"><span>${escapeHtml(p.nome)}<br><small style="color:var(--muted)">${Number(p.quantidade) || 0} unid. · mínimo ${minimoDe(p)}</small></span> <span class="tag ${situacao}">${ROTULOS[situacao]}</span></div>`
       ).join('');
-      if(baixos.length > MAX_LISTA_BAIXO){
-        lista.innerHTML += `<div class="list-row">+ ${baixos.length - MAX_LISTA_BAIXO} outros produtos <a href="estoque.html" class="tag ok">ver estoque</a></div>`;
+      if(atencao.length > MAX_LISTA_BAIXO){
+        lista.innerHTML += `<div class="list-row">+ ${atencao.length - MAX_LISTA_BAIXO} outros produtos <a href="estoque.html" class="tag ok">ver estoque</a></div>`;
       }
     }
 

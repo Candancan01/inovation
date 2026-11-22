@@ -771,6 +771,58 @@
   }
   .import-feedback.ok{ color:var(--forest-dark); }
   .import-feedback.bad{ color:var(--tomato); }
+
+  /* ===== Limpar estoque ===== */
+  .section-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:1rem;
+    flex-wrap:wrap;
+    margin:2rem 0 1rem;
+  }
+  .section-head .section-title{ margin:0; }
+  .action-remove:disabled{ opacity:0.45; cursor:not-allowed; box-shadow:none; }
+  .action-remove:disabled:hover{ background:var(--card); }
+
+  /* ===== Filtros da lista de produtos ===== */
+  .filtros{
+    display:flex;
+    flex-wrap:wrap;
+    gap:0.65rem;
+    margin-bottom:1.25rem;
+  }
+  .filtro-chip{
+    display:inline-flex;
+    align-items:center;
+    gap:0.5rem;
+    padding:0.55rem 1.1rem;
+    border-radius:999px;
+    border:2px solid var(--line);
+    background:var(--card);
+    color:var(--charcoal);
+    font-family:'Nunito', sans-serif;
+    font-weight:800;
+    font-size:0.92rem;
+    cursor:pointer;
+    transition:background .15s ease, border-color .15s ease, color .15s ease;
+  }
+  .filtro-chip:hover{ background:#F5EEDA; }
+  .filtro-chip:focus-visible{ outline:3px solid var(--focus); outline-offset:2px; }
+  .filtro-chip .qtd{
+    font-family:'Space Mono', monospace;
+    font-size:0.72rem;
+    padding:0.1rem 0.5rem;
+    border-radius:999px;
+    background:var(--cream);
+    color:var(--muted);
+  }
+  .filtro-chip.active{ background:var(--forest); border-color:var(--forest); color:var(--cream); }
+  .filtro-chip.active .qtd{ background:rgba(250,243,228,0.2); color:var(--cream); }
+  .filtro-chip.alerta .qtd{ background:#FBE8E4; color:var(--tomato); }
+  .filtro-chip.alerta.active{ background:var(--tomato); border-color:var(--tomato); }
+  .filtro-chip.alerta.active .qtd{ background:rgba(255,255,255,0.25); color:#fff; }
+  .filtro-info{ font-weight:700; font-size:0.9rem; color:var(--muted); margin:-0.4rem 0 1rem; }
 </style>
 </head>
 <body>
@@ -883,13 +935,23 @@
         </div>
       </div>
 
-      <h2 class="section-title">Produtos cadastrados</h2>
+      <div class="section-head">
+        <h2 class="section-title">Produtos cadastrados</h2>
+        <button class="action-btn action-remove" id="btnLimparEstoque" type="button">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M4 7h16M9 7V5a1 1 0 011-1h4a1 1 0 011 1v2m-8 0v12a2 2 0 002 2h6a2 2 0 002-2V7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Limpar estoque
+        </button>
+      </div>
+      <div class="filtros" id="filtrosEstoque" role="group" aria-label="Filtrar produtos"></div>
+      <p class="filtro-info" id="filtroInfo"></p>
+
       <div class="table-wrap">
         <table class="products-table">
           <thead>
             <tr>
               <th>Produto</th>
               <th>Quantidade</th>
+              <th>Qtd. mínima</th>
               <th>Preço</th>
               <th>Validade</th>
               <th>Dias até vencer</th>
@@ -919,7 +981,7 @@
       <div class="import-panel">
         <div class="import-text">
           <h2>Importar produtos</h2>
-          <p>Envie um arquivo CSV com as colunas <strong>produto, quantidade, preço e validade</strong> (nessa ordem ou em outra). Exemplo de linha: <em>Arroz 5kg;10;24,90;31/12/2026</em>. Produtos que já existem no estoque (ou repetidos no arquivo) são pulados; se alguma linha tiver dados inválidos, nada é importado.</p>
+          <p>Envie um arquivo CSV com as colunas <strong>produto, quantidade, preço e validade</strong> (nessa ordem ou em outra) e, se quiser, <strong>quantidade mínima</strong>. Exemplo de linha: <em>Arroz 5kg;10;24,90;31/12/2026;5</em>. Produtos que já existem no estoque (ou repetidos no arquivo) são pulados; se alguma linha tiver dados inválidos, nada é importado.</p>
         </div>
         <div class="import-actions">
           <input type="file" id="arquivoCsv" accept=".csv,text/csv" style="display:none;">
@@ -951,6 +1013,21 @@
 </div>
 
 <div class="tooltip-promo" id="tooltipPromo" role="tooltip"></div>
+
+<!-- ===== MODAL: Confirmar limpeza do estoque ===== -->
+<div class="modal-overlay" id="modalLimpar">
+  <div class="modal-card confirm-card" role="alertdialog" aria-modal="true" aria-labelledby="tituloLimpar">
+    <div class="confirm-icon">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none"><path d="M12 9v4M12 17h.01" stroke="#E8543A" stroke-width="2" stroke-linecap="round"/><path d="M10.3 3.9L2.4 18a1.8 1.8 0 001.6 2.6h16a1.8 1.8 0 001.6-2.6L13.7 3.9a1.8 1.8 0 00-3.4 0z" stroke="#E8543A" stroke-width="2" stroke-linejoin="round"/></svg>
+    </div>
+    <h2 id="tituloLimpar">Limpar estoque?</h2>
+    <p>Ao clicar neste botão irá excluir todo o estoque, deseja isso mesmo?</p>
+    <div class="confirm-actions">
+      <button class="confirm-cancel" id="cancelarLimpar" type="button">Cancelar</button>
+      <button class="confirm-delete" id="confirmarLimpar" type="button">Confirmar</button>
+    </div>
+  </div>
+</div>
 
 <script>
   // Controle de tamanho da letra (acessibilidade)
@@ -1064,6 +1141,11 @@
       .sort((a, b) => b.desconto - a.desconto)[0] || null;
   }
 
+  // quantidade mínima definida em Produtos (vazia = não definida)
+  function temMinimo(p){
+    return p.quantidadeMinima !== null && p.quantidadeMinima !== undefined && p.quantidadeMinima !== '' && Number.isFinite(Number(p.quantidadeMinima));
+  }
+
   function formatarPreco(valor){
     return (Number(valor) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
   }
@@ -1096,9 +1178,49 @@
   const saidasBody = document.getElementById('saidasBody');
   const emptyStateSaidas = document.getElementById('emptyStateSaidas');
 
+  // ===== Filtros: vencidos | vencendo em até 7 dias | zerados | pouca quantidade =====
+  const DIAS_VENCENDO = 7;        // mesma regra do card "Vencendo em até 7 dias"
+  const MINIMO_PADRAO = 20;       // usado quando o produto não tem "quantidade mínima" (igual ao Início)
+
+  function minimoDe(p){
+    return temMinimo(p) && Number(p.quantidadeMinima) >= 0 ? Number(p.quantidadeMinima) : MINIMO_PADRAO;
+  }
+
+  const FILTROS = [
+    { id: 'todos',      rotulo: 'Todos',                              alerta: false, testa: () => true },
+    { id: 'vencidos',   rotulo: 'Itens vencidos',                     alerta: true,
+      testa: p => { const d = diasAteVencer(p.validade); return d !== null && d < 0; } },
+    { id: 'vencendo',   rotulo: `Vencendo em até ${DIAS_VENCENDO} dias`, alerta: true,
+      testa: p => { const d = diasAteVencer(p.validade); return d !== null && d >= 0 && d <= DIAS_VENCENDO; } },
+    { id: 'zerados',    rotulo: 'Zerados',                            alerta: true,
+      testa: p => (Number(p.quantidade) || 0) <= 0 },
+    // pouca quantidade = na quantidade mínima ou abaixo (sem contar os zerados, que têm filtro próprio)
+    { id: 'pouca',      rotulo: 'Pouca quantidade',                   alerta: true,
+      testa: p => { const q = Number(p.quantidade) || 0; return q > 0 && q <= minimoDe(p); } },
+  ];
+  let filtroAtivo = 'todos';
+
+  function renderFiltros(){
+    const box = document.getElementById('filtrosEstoque');
+    box.innerHTML = '';
+    FILTROS.forEach(f => {
+      const qtd = produtos.filter(f.testa).length;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'filtro-chip' + (f.alerta ? ' alerta' : '') + (filtroAtivo === f.id ? ' active' : '');
+      btn.setAttribute('aria-pressed', filtroAtivo === f.id ? 'true' : 'false');
+      btn.innerHTML = `${escapeHtml(f.rotulo)} <span class="qtd">${qtd}</span>`;
+      btn.addEventListener('click', () => { filtroAtivo = f.id; renderEstoque(); });
+      box.appendChild(btn);
+    });
+  }
+
   function renderEstoque(){
+    const filtro = FILTROS.find(f => f.id === filtroAtivo) || FILTROS[0];
+    renderFiltros();
+
     // ordena mostrando primeiro quem está mais perto de vencer (sem validade vai para o fim)
-    const ordenado = [...produtos].sort((a, b) => {
+    const ordenado = produtos.filter(filtro.testa).sort((a, b) => {
       const da = diasAteVencer(a.validade);
       const db = diasAteVencer(b.validade);
       if(da === null && db === null) return 0;
@@ -1110,8 +1232,14 @@
     const promocoes = carregarPromocoes();
 
     estoqueBody.innerHTML = '';
+    document.getElementById('filtroInfo').textContent = filtro.id === 'todos' || produtos.length === 0
+      ? ''
+      : `Mostrando ${ordenado.length} de ${produtos.length} produtos: ${filtro.rotulo.toLowerCase()}.`;
     if(ordenado.length === 0){
       emptyState.style.display = 'block';
+      emptyState.textContent = produtos.length === 0
+        ? 'Nenhum produto cadastrado ainda. Vá até "Produtos" para adicionar o primeiro.'
+        : 'Nenhum produto neste filtro.';
     } else {
       emptyState.style.display = 'none';
       ordenado.forEach(produto => {
@@ -1143,6 +1271,7 @@
         tr.innerHTML = `
           <td>${escapeHtml(produto.nome)}${badge}</td>
           <td>${produto.quantidade} unid.</td>
+          <td>${temMinimo(produto) ? Number(produto.quantidadeMinima) + ' unid.' : '—'}</td>
           <td>${precoHtml}</td>
           <td>${formatarData(produto.validade)}</td>
           <td>${diasTexto}</td>
@@ -1153,6 +1282,7 @@
     }
 
     document.getElementById('statTotal').textContent = produtos.length;
+    if(typeof atualizarBotaoLimpar === 'function') atualizarBotaoLimpar();
     document.getElementById('statPerto').textContent = produtos.filter(p => {
       const d = diasAteVencer(p.validade);
       return d !== null && d >= 0 && d <= 7;
@@ -1210,6 +1340,48 @@
 
   renderEstoque();
   renderSaidas();
+
+  // ===== Limpar estoque =====
+  // Apaga todos os produtos (a lista é a mesma de Produtos) e as promoções ligadas a eles.
+  // O histórico de vendas não é mexido.
+  const btnLimparEstoque = document.getElementById('btnLimparEstoque');
+  const modalLimpar = document.getElementById('modalLimpar');
+  const cancelarLimpar = document.getElementById('cancelarLimpar');
+  const confirmarLimpar = document.getElementById('confirmarLimpar');
+
+  function atualizarBotaoLimpar(){
+    document.getElementById('btnLimparEstoque').disabled = produtos.length === 0;   // sem produtos, nada a limpar
+  }
+  function abrirModalLimpar(){
+    modalLimpar.classList.add('show');
+    cancelarLimpar.focus();          // foco no "Cancelar": o mais seguro
+  }
+  function fecharModalLimpar(){
+    modalLimpar.classList.remove('show');
+    btnLimparEstoque.focus();
+  }
+
+  btnLimparEstoque.addEventListener('click', abrirModalLimpar);
+  cancelarLimpar.addEventListener('click', fecharModalLimpar);
+  modalLimpar.addEventListener('click', (e) => { if(e.target === modalLimpar) fecharModalLimpar(); });
+  document.addEventListener('keydown', (e) => {
+    if(e.key === 'Escape' && modalLimpar.classList.contains('show')) fecharModalLimpar();
+  });
+
+  confirmarLimpar.addEventListener('click', () => {
+    try{
+      localStorage.setItem(CHAVE_PRODUTOS, JSON.stringify([]));
+      localStorage.setItem(CHAVE_PROMOCOES, JSON.stringify([]));
+    }catch(e){
+      modalLimpar.classList.remove('show');
+      mostrarImport('Não foi possível limpar o estoque neste navegador.', false);
+      return;
+    }
+    produtos = [];
+    renderEstoque();
+    modalLimpar.classList.remove('show');
+    mostrarImport('Estoque limpo: todos os produtos foram excluídos.', true);
+  });
 
   // Atualiza sozinho se Produtos ou Promoção mudarem enquanto esta página está aberta (outra aba)
   // ou se o usuário voltar para cá pelo botão "voltar" do navegador.
@@ -1400,12 +1572,13 @@
     if(linhas.length === 0) return { erros: ['O arquivo está vazio.'] };
 
     const esperado = ['produto', 'quantidade', 'preco', 'validade'];
+    const OPCIONAL = 'quantidade minima';        // coluna opcional
     const cab = linhas[0].map(normalizar);
     const faltando = esperado.filter(c => !cab.includes(c));
-    const sobrando = cab.filter(c => !esperado.includes(c));
+    const sobrando = cab.filter(c => !esperado.includes(c) && c !== OPCIONAL);
     const repetidas = cab.filter((c, i) => cab.indexOf(c) !== i);
     if(faltando.length || sobrando.length || repetidas.length){
-      let msg = 'O cabeçalho precisa ter exatamente: produto, quantidade, preço e validade.';
+      let msg = 'O cabeçalho precisa ter as colunas: produto, quantidade, preço e validade (e, opcionalmente, quantidade mínima).';
       if(faltando.length) msg += ' Faltando: ' + faltando.join(', ') + '.';
       if(sobrando.length) msg += ' Colunas não aceitas: ' + sobrando.join(', ') + '.';
       if(repetidas.length) msg += ' Colunas repetidas: ' + [...new Set(repetidas)].join(', ') + '.';
@@ -1415,6 +1588,7 @@
 
     const idx = {};
     esperado.forEach(c => idx[c] = cab.indexOf(c));
+    const idxMinima = cab.indexOf(OPCIONAL);     // -1 se o arquivo não tem a coluna
 
     const erros = [];
     const novos = [];
@@ -1432,11 +1606,13 @@
       const qtdTxt = l[idx.quantidade].trim();
       const preco = lerPreco(l[idx.preco]);
       const validade = lerValidade(l[idx.validade]);
+      const minTxt = idxMinima >= 0 ? l[idxMinima].trim() : '';   // vazio = não definida
       let ok = true;
 
       if(!nome){ erros.push(`Linha ${n}: produto em branco.`); ok = false; }
       if(!/^\d+$/.test(qtdTxt)){ erros.push(`Linha ${n}: quantidade deve ser um número inteiro (0 ou mais).`); ok = false; }
       if(preco === null){ erros.push(`Linha ${n}: preço inválido (use, por exemplo, 24,90).`); ok = false; }
+      if(minTxt !== '' && !/^\d+$/.test(minTxt)){ erros.push(`Linha ${n}: quantidade mínima deve ser um número inteiro (0 ou mais) ou ficar em branco.`); ok = false; }
       if(validade === null){ erros.push(`Linha ${n}: validade inválida (use DD/MM/AAAA ou AAAA-MM-DD).`); ok = false; }
 
       let duplicado = false;
@@ -1453,7 +1629,7 @@
           }
         }
       }
-      if(ok && !duplicado) novos.push({ nome, quantidade: parseInt(qtdTxt, 10), preco, validade });
+      if(ok && !duplicado) novos.push({ nome, quantidade: parseInt(qtdTxt, 10), quantidadeMinima: minTxt === '' ? null : parseInt(minTxt, 10), preco, validade });
     });
 
     return erros.length ? { erros } : { novos, ignorados };
@@ -1512,7 +1688,7 @@
     produtos = carregarProdutos();
     let proximoId = produtos.reduce((m, p) => Math.max(m, Number(p.id) || 0), 0) + 1;
     resultado.novos.forEach(n => {
-      produtos.push({ id: proximoId++, nome: n.nome, classe: 'Outros', quantidade: n.quantidade, preco: n.preco, validade: n.validade });
+      produtos.push({ id: proximoId++, nome: n.nome, classe: 'Outros', quantidade: n.quantidade, quantidadeMinima: n.quantidadeMinima, preco: n.preco, validade: n.validade });
     });
 
     try{
