@@ -1,0 +1,1132 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mercadinho Bom Preço — Gráficos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,600;0,700;1,500;1,600&family=Nunito:wght@400;600;700;800;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream:#FAF3E4;
+    --card:#FFFDF8;
+    --forest:#1F4D3A;
+    --forest-dark:#163A2B;
+    --tomato:#E8543A;
+    --mustard:#F0AD3D;
+    --charcoal:#2B2620;
+    --muted:#867C69;
+    --line:#E7DFCC;
+    --focus:#2C6B4F;
+    --text-scale:1;
+  }
+
+  *{margin:0;padding:0;box-sizing:border-box;}
+
+  html{ font-size:calc(16px * var(--text-scale)); }
+
+  body{
+    font-family:'Nunito', sans-serif;
+    color:var(--charcoal);
+    background:var(--cream);
+    min-height:100vh;
+  }
+
+  a{ text-decoration:none; color:inherit; }
+
+  .app{
+    display:flex;
+    min-height:100vh;
+  }
+
+  /* ===== SIDEBAR ===== */
+  .sidebar{
+    width:16rem;
+    flex-shrink:0;
+    background:var(--forest);
+    color:var(--cream);
+    display:flex;
+    flex-direction:column;
+    padding:1.75rem 1.25rem;
+  }
+
+  .side-brand{
+    display:flex;
+    align-items:center;
+    gap:0.75rem;
+    padding:0 0.25rem 1.75rem;
+    margin-bottom:1.5rem;
+    border-bottom:1px solid rgba(250,243,228,0.14);
+  }
+
+  .side-brand-icon{
+    width:2.6rem; height:2.6rem;
+    background:var(--mustard);
+    border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Fraunces', serif;
+    font-weight:700;
+    font-size:1.1rem;
+    color:var(--forest-dark);
+    flex-shrink:0;
+  }
+
+  .side-brand-name{ font-weight:800; font-size:1rem; line-height:1.25; }
+  .side-brand-sub{ font-size:0.78rem; color:rgba(250,243,228,0.6); font-weight:700; }
+
+  nav.side-nav{
+    display:flex;
+    flex-direction:column;
+    gap:0.4rem;
+    flex:1;
+  }
+
+  .nav-item{
+    display:flex;
+    align-items:center;
+    gap:0.85rem;
+    padding:0.85rem 1rem;
+    border-radius:0.9rem;
+    font-weight:700;
+    font-size:1.02rem;
+    color:rgba(250,243,228,0.75);
+    transition:background .15s ease, color .15s ease;
+  }
+
+  .nav-item svg{ flex-shrink:0; }
+
+  .nav-item:hover{
+    background:rgba(250,243,228,0.08);
+    color:var(--cream);
+  }
+
+  .nav-item.active{
+    background:var(--cream);
+    color:var(--forest-dark);
+    box-shadow:0 3px 0 rgba(0,0,0,0.1);
+  }
+
+  .side-foot{
+    padding-top:1.5rem;
+    margin-top:1rem;
+    border-top:1px solid rgba(250,243,228,0.14);
+  }
+
+  .user-chip{
+    display:flex;
+    align-items:center;
+    gap:0.75rem;
+    padding:0.6rem 0.5rem;
+    border-radius:0.9rem;
+  }
+
+  .user-avatar{
+    width:2.4rem; height:2.4rem;
+    border-radius:50%;
+    background:rgba(250,243,228,0.15);
+    display:flex; align-items:center; justify-content:center;
+    font-weight:800;
+    font-size:1rem;
+    flex-shrink:0;
+  }
+
+  .user-name{ font-weight:800; font-size:0.95rem; }
+  .user-role{ font-size:0.78rem; color:rgba(250,243,228,0.6); font-weight:700; }
+
+  .logout{
+    display:flex;
+    align-items:center;
+    gap:0.7rem;
+    margin-top:0.6rem;
+    padding:0.7rem 0.5rem;
+    border-radius:0.7rem;
+    font-weight:700;
+    font-size:0.92rem;
+    color:rgba(250,243,228,0.65);
+    transition:background .15s ease, color .15s ease;
+  }
+  .logout:hover{ background:rgba(250,243,228,0.08); color:var(--cream); }
+
+  /* ===== CONTENT ===== */
+  .content-wrap{
+    flex:1;
+    display:flex;
+    flex-direction:column;
+    min-width:0;
+  }
+
+  .topbar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:1rem;
+    padding:1.5rem 2rem;
+    flex-wrap:wrap;
+  }
+
+  .greeting h1{
+    font-family:'Fraunces', serif;
+    font-style:italic;
+    font-weight:600;
+    font-size:1.55rem;
+    margin-bottom:0.2rem;
+  }
+  .greeting p{ color:var(--muted); font-weight:700; font-size:0.95rem; }
+
+  .text-size{
+    display:flex; align-items:center; gap:0.4rem;
+    background:var(--card);
+    border:2px solid var(--line);
+    border-radius:999px;
+    padding:0.3rem;
+  }
+  .text-size span{ font-size:0.8rem; font-weight:700; color:var(--muted); padding:0 0.3rem; }
+  .text-btn{
+    width:2.4rem; height:2.4rem;
+    border:none;
+    background:var(--cream);
+    border-radius:50%;
+    font-family:'Nunito', sans-serif;
+    font-weight:800;
+    font-size:0.95rem;
+    color:var(--forest-dark);
+    cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+    transition:background .15s ease, transform .1s ease;
+  }
+  .text-btn:hover{ background:#EFE7D4; }
+  .text-btn:active{ transform:scale(0.92); }
+
+  main.dashboard{
+    padding:0.5rem 2rem 2.5rem;
+    flex:1;
+  }
+
+  .stats-grid{
+    display:grid;
+    grid-template-columns:repeat(4, 1fr);
+    gap:1.25rem;
+    margin-bottom:2rem;
+  }
+
+  .stat-card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:1.1rem;
+    padding:1.4rem 1.4rem;
+    box-shadow:0 0.6rem 1.6rem rgba(31,77,58,0.06);
+  }
+
+  .stat-icon{
+    width:2.6rem; height:2.6rem;
+    border-radius:0.8rem;
+    display:flex; align-items:center; justify-content:center;
+    margin-bottom:0.9rem;
+  }
+  .stat-icon.green{ background:#EAF3EC; }
+  .stat-icon.amber{ background:#FDF1DE; }
+  .stat-icon.red{ background:#FBE8E4; }
+  .stat-icon.blue{ background:#E9F1F3; }
+
+  .stat-value{
+    font-family:'Fraunces', serif;
+    font-weight:700;
+    font-size:1.65rem;
+    margin-bottom:0.2rem;
+  }
+  .stat-label{ font-size:0.9rem; font-weight:700; color:var(--muted); }
+
+  .panels{
+    display:grid;
+    grid-template-columns:1.4fr 1fr;
+    gap:1.5rem;
+  }
+
+  .panel{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:1.1rem;
+    padding:1.6rem 1.6rem;
+    box-shadow:0 0.6rem 1.6rem rgba(31,77,58,0.06);
+  }
+
+  .panel h2{
+    font-size:1.15rem;
+    font-weight:800;
+    margin-bottom:1.1rem;
+  }
+
+  .list-row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:1rem;
+    padding:0.75rem 0;
+    border-bottom:1px dashed var(--line);
+    font-weight:700;
+    font-size:0.95rem;
+  }
+  .list-row:last-child{ border-bottom:none; }
+  .list-row .tag{
+    font-family:'Space Mono', monospace;
+    font-size:0.72rem;
+    padding:0.25rem 0.6rem;
+    border-radius:999px;
+    font-weight:700;
+  }
+  .tag.low{ background:#FBE8E4; color:var(--tomato); }
+  .tag.ok{ background:#EAF3EC; color:var(--forest); }
+
+  .quick-actions{
+    display:flex;
+    flex-direction:column;
+    gap:0.75rem;
+  }
+  .quick-btn{
+    display:flex;
+    align-items:center;
+    gap:0.8rem;
+    padding:0.9rem 1rem;
+    border-radius:0.9rem;
+    background:var(--cream);
+    border:1px solid var(--line);
+    font-weight:800;
+    font-size:0.95rem;
+    transition:background .15s ease, transform .1s ease;
+  }
+  .quick-btn:hover{ background:#F1E8D4; }
+  .quick-btn:active{ transform:scale(0.98); }
+  .quick-btn svg{ flex-shrink:0; }
+
+  /* ===== MOBILE: sidebar becomes bottom nav ===== */
+  @media (max-width:900px){
+    .app{ flex-direction:column; }
+
+    .sidebar{
+      width:100%;
+      flex-direction:row;
+      align-items:center;
+      padding:0.75rem 1rem;
+      position:fixed;
+      bottom:0; left:0; right:0;
+      z-index:10;
+      box-shadow:0 -0.5rem 1.5rem rgba(0,0,0,0.15);
+    }
+    .side-brand, .side-foot{ display:none; }
+    nav.side-nav{
+      flex-direction:row;
+      justify-content:space-between;
+      width:100%;
+      gap:0.2rem;
+    }
+    .nav-item{
+      flex-direction:column;
+      gap:0.25rem;
+      padding:0.5rem 0.4rem;
+      font-size:0.7rem;
+      text-align:center;
+      flex:1;
+    }
+    .nav-item.active{ box-shadow:none; }
+
+    .content-wrap{ padding-bottom:5.5rem; }
+    .topbar{ padding:1.25rem 1.25rem 0.5rem; }
+    main.dashboard{ padding:0.5rem 1.25rem 2rem; }
+    .stats-grid{ grid-template-columns:repeat(2, 1fr); }
+    .panels{ grid-template-columns:1fr; }
+  }
+
+  @media (max-width:520px){
+    .stats-grid{ grid-template-columns:1fr; }
+  }
+
+  input:focus-visible, .text-btn:focus-visible, .nav-item:focus-visible, .quick-btn:focus-visible{
+    outline:3px solid var(--focus);
+    outline-offset:2px;
+  }
+
+  /* ===== GRÁFICOS ===== */
+  .vistas{
+    display:flex; flex-wrap:wrap; gap:0.6rem;
+    margin-bottom:1.5rem;
+  }
+  .vista-btn{
+    border:2px solid var(--line);
+    background:var(--card);
+    color:var(--charcoal);
+    font-family:'Nunito', sans-serif;
+    font-weight:800;
+    font-size:1rem;
+    padding:0.7rem 1.3rem;
+    border-radius:999px;
+    cursor:pointer;
+    transition:background .15s ease, border-color .15s ease, transform .1s ease;
+  }
+  .vista-btn:hover{ background:#F1E8D4; }
+  .vista-btn:active{ transform:scale(0.97); }
+  .vista-btn[aria-pressed="true"]{
+    background:var(--forest);
+    border-color:var(--forest);
+    color:var(--cream);
+  }
+  .vista-btn:focus-visible, .demo-btn:focus-visible, .barra:focus-visible{
+    outline:3px solid var(--focus);
+    outline-offset:2px;
+  }
+
+  .stat-value.pequeno{ font-size:1.3rem; }
+  .stat-extra{ font-size:0.82rem; font-weight:700; color:var(--muted); margin-top:0.15rem; }
+
+  .chart-panel{ margin-bottom:1.5rem; }
+  .chart-head{
+    display:flex; align-items:flex-start; justify-content:space-between;
+    gap:1rem; flex-wrap:wrap; margin-bottom:0.4rem;
+  }
+  .chart-head h2{ margin-bottom:0.2rem; }
+  .chart-sub{ color:var(--muted); font-weight:700; font-size:0.9rem; }
+  .selo{
+    font-family:'Space Mono', monospace;
+    font-size:0.72rem; font-weight:700;
+    padding:0.3rem 0.7rem; border-radius:999px;
+    background:#FDF1DE; color:#8A5A0B;
+  }
+  .selo[hidden]{ display:none; }
+
+  .legenda{
+    display:flex; flex-wrap:wrap; gap:0.4rem 1.2rem;
+    margin:0.8rem 0 0.4rem;
+    font-size:0.85rem; font-weight:700; color:var(--muted);
+  }
+  .legenda span{ display:inline-flex; align-items:center; gap:0.4rem; }
+  .legenda i{ width:0.95rem; height:0.95rem; border-radius:0.25rem; display:inline-block; }
+  .lg-melhor{ background:var(--forest); }
+  .lg-pior{ background:var(--tomato); }
+  .lg-normal{ background:#8DB5A0; }
+  .lg-parcial{
+    background:repeating-linear-gradient(45deg,#F0AD3D 0 3px,#FDF1DE 3px 7px);
+    border:1.5px dashed var(--mustard);
+  }
+
+  .chart-scroll{ overflow-x:auto; }
+  .chart-box{ position:relative; min-width:34rem; }
+  .chart-box svg{ width:100%; height:auto; display:block; }
+  .eixo-txt{ fill:var(--muted); font:700 12px 'Nunito', sans-serif; }
+  .eixo-forte{ fill:var(--charcoal); font:800 13px 'Nunito', sans-serif; }
+  .valor-txt{ fill:var(--charcoal); font:700 12px 'Nunito', sans-serif; }
+  .valor-forte{ font-weight:900; }
+  .grade{ stroke:var(--line); stroke-width:1; }
+  .grade-base{ stroke:#CFC5AE; stroke-width:1.5; }
+  .barra{ cursor:pointer; outline:none; }
+  .barra .b{
+    transform-box:fill-box; transform-origin:bottom;
+    animation:cresce .55s ease both;
+  }
+  .barra:hover .b, .barra:focus .b{ filter:brightness(1.08); }
+  .barra:focus .b{ stroke:var(--charcoal); stroke-width:2; }
+  @keyframes cresce{ from{ transform:scaleY(0); } to{ transform:scaleY(1); } }
+  @media (prefers-reduced-motion:reduce){ .barra .b{ animation:none; } }
+
+  .tip{
+    position:absolute; z-index:5;
+    background:var(--charcoal); color:var(--cream);
+    padding:0.6rem 0.8rem; border-radius:0.7rem;
+    font-size:0.85rem; font-weight:700; line-height:1.4;
+    pointer-events:none; white-space:nowrap;
+    box-shadow:0 0.5rem 1.2rem rgba(0,0,0,0.25);
+    transform:translate(-50%, -100%);
+  }
+  .tip[hidden]{ display:none; }
+  .tip strong{ display:block; font-size:0.95rem; }
+
+  .vazio{
+    text-align:center; padding:2.5rem 1rem; color:var(--muted); font-weight:700;
+  }
+
+  .insights{ list-style:none; margin-top:1rem; display:grid; gap:0.5rem; }
+  .insights li{
+    padding:0.7rem 1rem; border-radius:0.8rem; background:var(--cream);
+    border:1px solid var(--line); font-weight:700; font-size:0.95rem;
+  }
+  .insights li.nota{ background:transparent; border-style:dashed; color:var(--muted); font-size:0.85rem; }
+  .sobe{ color:var(--forest); }
+  .desce{ color:var(--tomato); }
+
+  .demo-panel p{ color:var(--muted); font-weight:700; font-size:0.92rem; margin-bottom:0.9rem; max-width:48rem; }
+  .demo-status{
+    font-family:'Space Mono', monospace; font-size:0.8rem; font-weight:700;
+    color:var(--forest); margin-bottom:1rem;
+  }
+  .demo-actions{ display:flex; flex-wrap:wrap; gap:0.7rem; align-items:center; }
+  .demo-btn{
+    border:none; border-radius:0.9rem; padding:0.8rem 1.2rem;
+    font-family:'Nunito', sans-serif; font-weight:800; font-size:0.95rem;
+    cursor:pointer; transition:background .15s ease, transform .1s ease;
+  }
+  .demo-btn.primario{ background:var(--forest); color:var(--cream); }
+  .demo-btn.primario:hover{ background:var(--forest-dark); }
+  .demo-btn.secundario{ background:var(--cream); color:var(--charcoal); border:1px solid var(--line); }
+  .demo-btn.secundario:hover{ background:#F1E8D4; }
+  .demo-btn:active{ transform:scale(0.97); }
+  .demo-btn:disabled{ opacity:0.45; cursor:not-allowed; }
+  .check-demo{
+    display:inline-flex; align-items:center; gap:0.5rem;
+    font-weight:800; font-size:0.92rem; cursor:pointer;
+  }
+  .check-demo input{ width:1.15rem; height:1.15rem; accent-color:var(--forest); }
+  .msg-demo{ margin-top:0.9rem; font-weight:800; font-size:0.9rem; min-height:1.3rem; }
+  .msg-demo.erro{ color:var(--tomato); }
+
+  @media (max-width:900px){
+    .chart-box{ min-width:30rem; }
+  }
+</style>
+</head>
+<body>
+<script>
+  // Bloqueia o acesso direto de funcionários a esta página, mesmo digitando a URL
+  (function(){
+    const tipo = (localStorage.getItem('usuarioTipo') || '').trim().toLowerCase();
+    if(tipo === 'funcional' || tipo === 'funcionário' || tipo === 'funcionario'){
+      window.location.href = 'inicio.html';
+    }
+  })();
+</script>
+
+<div class="app">
+
+  <!-- ===== SIDEBAR ===== -->
+  <aside class="sidebar">
+    <div class="side-brand">
+      <div class="side-brand-icon">M</div>
+      <div>
+        <div class="side-brand-name">Mercadinho Bom Preço</div>
+        <div class="side-brand-sub">Controle de estoque</div>
+      </div>
+    </div>
+
+    <nav class="side-nav">
+      <a class="nav-item" href="inicio.html">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M4 11l8-7 8 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 10v9a1 1 0 001 1h10a1 1 0 001-1v-9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 20v-6h4v6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Início
+      </a>
+      <a class="nav-item" href="perfil.html">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="4" stroke="currentColor" stroke-width="2"/><path d="M4 20c0-4 3.5-7 8-7s8 3 8 7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        Perfil
+      </a>
+      <a class="nav-item" href="produtos.html">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M3 9l9-5 9 5-9 5-9-5z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M3 9v7l9 5 9-5V9" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 14v7" stroke="currentColor" stroke-width="2"/></svg>
+        Produtos
+      </a>
+      <a class="nav-item" href="promocao.html">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M20.6 12.7L12.7 20.6a2 2 0 01-2.8 0l-7.5-7.5a2 2 0 010-2.8L10.3 2.4A2 2 0 0111.7 2H19a2 2 0 012 2v7.3a2 2 0 01-.4 1.4z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="15" cy="7" r="1.5" fill="currentColor"/></svg>
+        Promoção
+      </a>
+      <a class="nav-item" href="estoque.html">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><rect x="3" y="10" width="7" height="10" rx="1" stroke="currentColor" stroke-width="2"/><rect x="14" y="6" width="7" height="14" rx="1" stroke="currentColor" stroke-width="2"/></svg>
+        Estoque
+      </a>
+      <a class="nav-item" href="financeiro.html">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/><path d="M12 7v10M9.5 9.5c0-1.1 1.1-2 2.5-2s2.5.75 2.5 1.9c0 2.6-5 1.4-5 4 0 1.15 1.1 1.9 2.5 1.9s2.5-.9 2.5-2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        Financeiro
+      </a>
+      <a class="nav-item active" href="graficos.html">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M4 20V4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M4 20h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><rect x="7.5" y="11" width="3" height="6" rx="0.8" stroke="currentColor" stroke-width="1.8"/><rect x="12.5" y="7" width="3" height="10" rx="0.8" stroke="currentColor" stroke-width="1.8"/><rect x="17.5" y="13" width="3" height="4" rx="0.8" stroke="currentColor" stroke-width="1.8"/></svg>
+        Gráficos
+      </a>
+      <a class="nav-item" href="vendas.html">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="9" cy="20" r="1.3" fill="currentColor"/><circle cx="17" cy="20" r="1.3" fill="currentColor"/><path d="M3 4h2l2.2 11.2a2 2 0 002 1.8h7.6a2 2 0 002-1.6L20 8H6.2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Vendas
+      </a>
+    </nav>
+
+    <div class="side-foot">
+      <div class="user-chip">
+        <div class="user-avatar">J</div>
+        <div>
+          <div class="user-name">José</div>
+          <div class="user-role">Dono da loja</div>
+        </div>
+      </div>
+      <a class="logout" href="login-mesclado.html">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M16 17l5-5-5-5M21 12H9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Sair
+      </a>
+    </div>
+  </aside>
+
+  <!-- ===== CONTENT ===== -->
+  <div class="content-wrap">
+    <header class="topbar">
+      <div class="greeting">
+        <h1>Gráficos de vendas</h1>
+        <p>Descubra em quais dias, semanas, meses e anos a loja vende mais e menos.</p>
+      </div>
+      <div class="text-size">
+        <button class="text-btn" id="btnMenor" title="Diminuir o tamanho da letra" aria-label="Diminuir o tamanho da letra">A-</button>
+        <span>Letra</span>
+        <button class="text-btn" id="btnMaior" title="Aumentar o tamanho da letra" aria-label="Aumentar o tamanho da letra">A+</button>
+      </div>
+    </header>
+
+    <main class="dashboard">
+
+      <div class="vistas" role="group" aria-label="Período do gráfico">
+        <button class="vista-btn" data-vista="dias"    aria-pressed="true">Últimos 7 dias</button>
+        <button class="vista-btn" data-vista="semanas" aria-pressed="false">Semanas (5)</button>
+        <button class="vista-btn" data-vista="meses"   aria-pressed="false">Meses (12)</button>
+        <button class="vista-btn" data-vista="anos"    aria-pressed="false">Anos (5)</button>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon green">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="#1F4D3A" stroke-width="2"/><path d="M12 7v10M9.5 9.5c0-1.1 1.1-2 2.5-2s2.5.75 2.5 1.9c0 2.6-5 1.4-5 4 0 1.15 1.1 1.9 2.5 1.9s2.5-.9 2.5-2" stroke="#1F4D3A" stroke-width="1.8" stroke-linecap="round"/></svg>
+          </div>
+          <div class="stat-value" id="statTotal">R$ 0,00</div>
+          <div class="stat-label" id="statTotalLabel">Total no período</div>
+          <div class="stat-extra" id="statTotalExtra">&nbsp;</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon blue">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M4 12h16" stroke="#2C6B4F" stroke-width="2" stroke-linecap="round" stroke-dasharray="3 3"/><rect x="6" y="8" width="3" height="8" rx="1" stroke="#2C6B4F" stroke-width="2"/><rect x="15" y="6" width="3" height="12" rx="1" stroke="#2C6B4F" stroke-width="2"/></svg>
+          </div>
+          <div class="stat-value" id="statMedia">R$ 0,00</div>
+          <div class="stat-label" id="statMediaLabel">Média por dia</div>
+          <div class="stat-extra" id="statMediaExtra">&nbsp;</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon amber">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 19V5M6 11l6-6 6 6" stroke="#B8790F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <div class="stat-value" id="statMelhor">R$ 0,00</div>
+          <div class="stat-label" id="statMelhorLabel">Melhor dia</div>
+          <div class="stat-extra" id="statMelhorExtra">&nbsp;</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon red">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M6 13l6 6 6-6" stroke="#E8543A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <div class="stat-value" id="statPior">R$ 0,00</div>
+          <div class="stat-label" id="statPiorLabel">Pior dia</div>
+          <div class="stat-extra" id="statPiorExtra">&nbsp;</div>
+        </div>
+      </div>
+
+      <section class="panel chart-panel" aria-labelledby="tituloGrafico">
+        <div class="chart-head">
+          <div>
+            <h2 id="tituloGrafico">Vendas dos últimos 7 dias</h2>
+            <div class="chart-sub" id="subGrafico">Passe o mouse (ou use Tab) sobre uma barra para ver os detalhes.</div>
+          </div>
+          <span class="selo" id="selo" hidden>Inclui dados de demonstração</span>
+        </div>
+
+        <div class="legenda" aria-hidden="true">
+          <span><i class="lg-melhor"></i>Melhor</span>
+          <span><i class="lg-pior"></i>Pior</span>
+          <span><i class="lg-normal"></i>Demais</span>
+          <span><i class="lg-parcial"></i>Em andamento</span>
+        </div>
+
+        <div class="chart-scroll">
+          <div class="chart-box" id="chartBox">
+            <div id="grafico"></div>
+            <div class="tip" id="tip" hidden></div>
+          </div>
+        </div>
+
+        <ul class="insights" id="insights"></ul>
+      </section>
+
+      <section class="panel demo-panel" aria-labelledby="tituloDemo">
+        <h2 id="tituloDemo">Dados de demonstração</h2>
+        <p>Para ver os gráficos cheios sem esperar anos de vendas, gere vendas simuladas dos últimos 5 anos até ontem. Elas ficam guardadas à parte: não mexem no estoque, no Início nem no Financeiro. Nos dias em que existir venda real, vale a venda real.</p>
+        <div class="demo-status" id="demoStatus">Nenhum dado de demonstração salvo.</div>
+        <div class="demo-actions">
+          <button class="demo-btn primario" id="btnGerarDemo" type="button">Gerar dados de demonstração</button>
+          <button class="demo-btn secundario" id="btnRemoverDemo" type="button">Remover dados de demonstração</button>
+          <label class="check-demo"><input type="checkbox" id="chkMostrarDemo" checked> Mostrar nos gráficos</label>
+        </div>
+        <div class="msg-demo" id="msgDemo" role="status"></div>
+      </section>
+
+    </main>
+  </div>
+
+</div>
+
+<script>
+  // ===== Tamanho da letra (acessibilidade) =====
+  let scale = 1;
+  const root = document.documentElement;
+  const minScale = 1, maxScale = 1.45, step = 0.15;
+
+  document.getElementById('btnMaior').addEventListener('click', () => {
+    scale = Math.min(maxScale, scale + step);
+    root.style.setProperty('--text-scale', scale);
+  });
+  document.getElementById('btnMenor').addEventListener('click', () => {
+    scale = Math.max(minScale, scale - step);
+    root.style.setProperty('--text-scale', scale);
+  });
+
+  // ===== Nome de quem fez login no menu lateral =====
+  (function(){
+    const nome = (localStorage.getItem('usuarioNome') || '').trim();
+    if(!nome) return;
+    const primeiro = nome.split(/\s+/)[0];
+    document.querySelector('.user-name').textContent = primeiro;
+    document.querySelector('.user-avatar').textContent = primeiro.charAt(0).toUpperCase();
+  })();
+
+  // ===== Constantes e utilitários =====
+  const CHAVE_VENDAS = 'vendasMercadinho';          // vendas reais (as mesmas de Vendas e Financeiro)
+  const CHAVE_DEMO = 'vendasDemoMercadinho';        // vendas simuladas (resumo por dia)
+  const CHAVE_MOSTRAR_DEMO = 'graficosMostrarDemo'; // "1" ou "0"
+
+  const DIA_CURTO = ['dom','seg','ter','qua','qui','sex','sáb'];
+  const DIA_LONGO = ['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'];
+  const MES_CURTO = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+  const MES_LONGO = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+
+  const dois = n => String(n).padStart(2, '0');
+
+  // data local AAAA-MM-DD (mesmo formato usado em Vendas, sem erro de fuso)
+  function dataLocal(d){
+    return d.getFullYear() + '-' + dois(d.getMonth() + 1) + '-' + dois(d.getDate());
+  }
+  function paraData(texto){
+    const [a, m, d] = texto.split('-').map(Number);
+    return new Date(a, m - 1, d);
+  }
+  function somarDias(d, n){
+    const nova = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    nova.setDate(nova.getDate() + n);
+    return nova;
+  }
+  function ddmm(d){ return dois(d.getDate()) + '/' + dois(d.getMonth() + 1); }
+
+  function formatarMoeda(v){
+    return v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+  }
+  const fmtCompacto = new Intl.NumberFormat('pt-BR', { notation: 'compact', maximumFractionDigits: 1 });
+  function moedaCurta(v, semPrefixo){
+    const pre = semPrefixo ? '' : 'R$ ';
+    if(v < 1000) return pre + Math.round(v).toLocaleString('pt-BR');
+    return pre + fmtCompacto.format(v);
+  }
+  function escapar(t){
+    return String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+
+  // ===== Leitura dos dados =====
+  function lerJson(chave){
+    try{
+      const salvo = localStorage.getItem(chave);
+      return salvo === null ? null : JSON.parse(salvo);
+    }catch(e){ return null; }
+  }
+  function carregarVendas(){
+    const lista = lerJson(CHAVE_VENDAS);
+    return Array.isArray(lista) ? lista : [];
+  }
+  function totalDaVenda(venda){
+    return (venda.itens || []).reduce((s, i) => s + (Number(i.valor) || 0), 0);
+  }
+  function carregarDemo(){
+    const demo = lerJson(CHAVE_DEMO);
+    return (demo && Array.isArray(demo.dias)) ? demo : null;
+  }
+  function mostrarDemoLigado(){
+    try{ return localStorage.getItem(CHAVE_MOSTRAR_DEMO) !== '0'; }catch(e){ return true; }
+  }
+
+  // Junta tudo em um mapa "dia -> { total, n, demo }".
+  // Em dia com venda real, vale a real; senão, vale a simulada (se estiver ligada).
+  function montarMapaDias(){
+    const mapa = new Map();
+    carregarVendas().forEach(v => {
+      if(!v.data) return;
+      const e = mapa.get(v.data) || { total: 0, n: 0, demo: false };
+      e.total += totalDaVenda(v);
+      e.n += 1;
+      mapa.set(v.data, e);
+    });
+    const demo = carregarDemo();
+    if(demo && mostrarDemoLigado()){
+      demo.dias.forEach(([d, t, n]) => {
+        if(!mapa.has(d)) mapa.set(d, { total: t, n: n, demo: true });
+      });
+    }
+    return mapa;
+  }
+
+  // Soma os dias de ini até fim (inclusive)
+  function somarPeriodo(mapa, ini, fim){
+    let total = 0, n = 0, diasDemo = 0;
+    for(let d = new Date(ini); d <= fim; d = somarDias(d, 1)){
+      const e = mapa.get(dataLocal(d));
+      if(e){ total += e.total; n += e.n; if(e.demo) diasDemo++; }
+    }
+    return { total, n, diasDemo };
+  }
+
+  // ===== Séries de cada botão =====
+  function serieDias(mapa, hoje){
+    const itens = [];
+    for(let i = 6; i >= 0; i--){
+      const d = somarDias(hoje, -i);
+      const s = somarPeriodo(mapa, d, d);
+      itens.push({
+        label: DIA_CURTO[d.getDay()], sub: ddmm(d) + (i === 0 ? ' (hoje)' : ''),
+        nome: DIA_LONGO[d.getDay()] + ', ' + ddmm(d),
+        valor: s.total, vendas: s.n, diasDemo: s.diasDemo, parcial: i === 0
+      });
+    }
+    return itens;
+  }
+  function serieSemanas(mapa, hoje){
+    const itens = [];
+    for(let w = 4; w >= 0; w--){
+      const fim = somarDias(hoje, -7 * w);
+      const ini = somarDias(fim, -6);
+      const s = somarPeriodo(mapa, ini, fim);
+      const rotulo = w === 0 ? 'Esta semana' : w === 1 ? 'Semana passada' : 'Há ' + w + ' sem.';
+      itens.push({
+        label: rotulo, sub: ddmm(ini) + ' a ' + ddmm(fim),
+        nome: w >= 2 ? 'a semana de ' + ddmm(ini) + ' a ' + ddmm(fim)
+              : (w === 0 ? 'a semana atual' : 'a semana passada') + ' (' + ddmm(ini) + ' a ' + ddmm(fim) + ')',
+        valor: s.total, vendas: s.n, diasDemo: s.diasDemo, parcial: w === 0
+      });
+    }
+    return itens;
+  }
+  function serieMeses(mapa, hoje){
+    const itens = [];
+    for(let m = 11; m >= 0; m--){
+      const ini = new Date(hoje.getFullYear(), hoje.getMonth() - m, 1);
+      const fim = m === 0 ? hoje : new Date(ini.getFullYear(), ini.getMonth() + 1, 0);
+      const s = somarPeriodo(mapa, ini, fim);
+      itens.push({
+        label: MES_CURTO[ini.getMonth()], sub: String(ini.getFullYear()),
+        nome: MES_LONGO[ini.getMonth()] + ' de ' + ini.getFullYear(),
+        valor: s.total, vendas: s.n, diasDemo: s.diasDemo, parcial: m === 0
+      });
+    }
+    return itens;
+  }
+  function serieAnos(mapa, hoje){
+    const itens = [];
+    for(let a = 4; a >= 0; a--){
+      const ano = hoje.getFullYear() - a;
+      const ini = new Date(ano, 0, 1);
+      const fim = a === 0 ? hoje : new Date(ano, 11, 31);
+      const s = somarPeriodo(mapa, ini, fim);
+      itens.push({
+        label: String(ano), sub: a === 0 ? 'até hoje' : '',
+        nome: String(ano),
+        valor: s.total, vendas: s.n, diasDemo: s.diasDemo, parcial: a === 0
+      });
+    }
+    return itens;
+  }
+
+  // Textos de cada botão
+  const VISTAS = {
+    dias:    { serie: serieDias,    titulo: 'Vendas dos últimos 7 dias',        sub: 'Qual dia da semana vendeu mais. Hoje ainda está em andamento.',
+               un: 'dia',    melhor: 'Melhor dia',    pior: 'Pior dia',      media: 'Média por dia' },
+    semanas: { serie: serieSemanas, titulo: 'Comparação das últimas 5 semanas', sub: 'Cada barra soma 7 dias seguidos; a última termina hoje.',
+               un: 'semana', melhor: 'Melhor semana', pior: 'Pior semana',   media: 'Média por semana' },
+    meses:   { serie: serieMeses,   titulo: 'Comparação dos últimos 12 meses',  sub: 'Mostra em quais meses do ano a loja vende mais e menos.',
+               un: 'mês',    melhor: 'Melhor mês',    pior: 'Pior mês',      media: 'Média por mês' },
+    anos:    { serie: serieAnos,    titulo: 'Comparação dos últimos 5 anos',    sub: 'Mostra se a loja está crescendo de um ano para o outro.',
+               un: 'ano',    melhor: 'Melhor ano',    pior: 'Pior ano',      media: 'Média por ano' }
+  };
+
+  let vistaAtual = 'dias';
+  let itensAtuais = [];
+
+  // ===== Gráfico em SVG (sem bibliotecas) =====
+  function passoBonito(maximo){
+    // menor passo "redondo" tal que 4 passos cobrem o maior valor, com uma folguinha
+    const alvo = Math.max(maximo, 1) * 1.06 / 4;
+    const exp = Math.pow(10, Math.floor(Math.log10(alvo)));
+    const opcoes = [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10];
+    const f = alvo / exp;
+    return (opcoes.find(o => o >= f - 1e-9) || 10) * exp;
+  }
+
+  function desenharGrafico(itens, indiceMelhor, indicePior){
+    const W = 720, H = 360;
+    const ml = 70, mr = 16, mt = 30, mb = 64;
+    const pw = W - ml - mr, ph = H - mt - mb;
+
+    const maxValor = Math.max(...itens.map(i => i.valor), 0);
+    const passo = passoBonito(maxValor);
+    const topo = passo * 4;
+    const y = v => mt + ph - (v / topo) * ph;
+
+    const slot = pw / itens.length;
+    const largura = Math.min(76, slot * 0.62);
+
+    let svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + escapar(VISTAS[vistaAtual].titulo) + '">';
+    svg += '<defs><pattern id="hachura" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">'
+         + '<rect width="8" height="8" fill="#FDF1DE"/><rect width="4" height="8" fill="#F0AD3D"/></pattern></defs>';
+
+    // linhas de grade e valores do eixo Y
+    for(let k = 0; k <= 4; k++){
+      const v = passo * k, yy = y(v);
+      svg += '<line class="' + (k === 0 ? 'grade-base' : 'grade') + '" x1="' + ml + '" x2="' + (W - mr) + '" y1="' + yy + '" y2="' + yy + '"/>';
+      svg += '<text class="eixo-txt" x="' + (ml - 10) + '" y="' + (yy + 4) + '" text-anchor="end">' + moedaCurta(v) + '</text>';
+    }
+
+    itens.forEach((it, i) => {
+      const cx = ml + slot * i + slot / 2;
+      const x = cx - largura / 2;
+      const altura = Math.max(it.valor > 0 ? 2 : 0, (it.valor / topo) * ph);
+      const yTopo = mt + ph - altura;
+
+      let preench = '#8DB5A0', borda = '';
+      if(it.parcial){ preench = 'url(#hachura)'; borda = ' stroke="#F0AD3D" stroke-width="2" stroke-dasharray="5 3"'; }
+      else if(i === indiceMelhor){ preench = '#1F4D3A'; }
+      else if(i === indicePior){ preench = '#E8543A'; }
+
+      const destaque = !it.parcial && (i === indiceMelhor || i === indicePior);
+      const aria = it.nome + ': ' + formatarMoeda(it.valor) + ', ' + it.vendas + ' venda(s)'
+                 + (it.parcial ? ', em andamento' : '')
+                 + (!it.parcial && i === indiceMelhor ? ', melhor do período' : '')
+                 + (!it.parcial && i === indicePior ? ', pior do período' : '');
+
+      svg += '<g class="barra" tabindex="0" data-i="' + i + '" role="img" aria-label="' + escapar(aria) + '">';
+      // área clicável maior que a barra, para facilitar o mouse
+      svg += '<rect x="' + (cx - slot / 2) + '" y="' + mt + '" width="' + slot + '" height="' + ph + '" fill="transparent"/>';
+      if(altura > 0){
+        svg += '<rect class="b" x="' + x + '" y="' + yTopo + '" width="' + largura + '" height="' + altura + '" rx="6" fill="' + preench + '"' + borda + '/>';
+      }
+      svg += '<text class="valor-txt' + (destaque ? ' valor-forte' : '') + '" x="' + cx + '" y="' + (yTopo - 8) + '" text-anchor="middle">' + moedaCurta(it.valor, itens.length > 6) + '</text>';
+      svg += '<text class="' + (it.parcial ? 'eixo-forte' : 'eixo-forte') + '" x="' + cx + '" y="' + (mt + ph + 22) + '" text-anchor="middle">' + escapar(it.label) + '</text>';
+      if(it.sub) svg += '<text class="eixo-txt" x="' + cx + '" y="' + (mt + ph + 40) + '" text-anchor="middle">' + escapar(it.sub) + '</text>';
+      svg += '</g>';
+    });
+
+    svg += '</svg>';
+    return svg;
+  }
+
+  // ===== Montagem da tela =====
+  function variacao(atual, anterior){
+    if(!anterior || anterior.valor <= 0) return null;
+    return ((atual.valor - anterior.valor) / anterior.valor) * 100;
+  }
+
+  function atualizarTela(){
+    const cfg = VISTAS[vistaAtual];
+    const hoje = new Date();
+    hoje.setHours(0, 0, 0, 0);
+    const mapa = montarMapaDias();
+    const itens = cfg.serie(mapa, hoje);
+    itensAtuais = itens;
+
+    const completos = itens.map((it, i) => ({ it, i })).filter(o => !o.it.parcial);
+    const total = itens.reduce((s, it) => s + it.valor, 0);
+    const temVenda = itens.some(it => it.valor > 0);
+
+    let iMelhor = -1, iPior = -1;
+    if(temVenda && completos.length){
+      iMelhor = completos.reduce((m, o) => o.it.valor > itens[m].valor ? o.i : m, completos[0].i);
+      iPior   = completos.reduce((m, o) => o.it.valor < itens[m].valor ? o.i : m, completos[0].i);
+      if(iMelhor === iPior) iPior = -1;   // todos iguais: não há "pior"
+    }
+    const media = completos.length ? completos.reduce((s, o) => s + o.it.valor, 0) / completos.length : 0;
+
+    // título, subtítulo e selo de demonstração
+    document.getElementById('tituloGrafico').textContent = cfg.titulo;
+    document.getElementById('subGrafico').textContent = cfg.sub + ' Passe o mouse (ou use Tab) sobre uma barra para ver os detalhes.';
+    document.getElementById('selo').hidden = !itens.some(it => it.diasDemo > 0);
+
+    // cartões
+    document.getElementById('statTotal').textContent = formatarMoeda(total);
+    document.getElementById('statTotalExtra').textContent = itens.reduce((s, it) => s + it.vendas, 0).toLocaleString('pt-BR') + ' venda(s) no período';
+    document.getElementById('statMediaLabel').textContent = cfg.media;
+    document.getElementById('statMedia').textContent = formatarMoeda(media);
+    document.getElementById('statMediaExtra').textContent = 'sem contar o período em andamento';
+    document.getElementById('statMelhorLabel').textContent = cfg.melhor;
+    document.getElementById('statPiorLabel').textContent = cfg.pior;
+    document.getElementById('statMelhor').textContent = iMelhor >= 0 ? formatarMoeda(itens[iMelhor].valor) : '—';
+    document.getElementById('statMelhorExtra').textContent = iMelhor >= 0 ? itens[iMelhor].nome : 'sem vendas ainda';
+    document.getElementById('statPior').textContent = iPior >= 0 ? formatarMoeda(itens[iPior].valor) : '—';
+    document.getElementById('statPiorExtra').textContent = iPior >= 0 ? itens[iPior].nome : 'sem vendas ainda';
+
+    // gráfico (ou aviso, quando não há nada para mostrar)
+    const area = document.getElementById('grafico');
+    if(temVenda){
+      area.innerHTML = desenharGrafico(itens, iMelhor, iPior);
+    }else{
+      area.innerHTML = '<div class="vazio">Ainda não há vendas neste período.<br>Registre vendas em <strong>Vendas</strong> ou gere os dados de demonstração abaixo.</div>';
+    }
+
+    // frases de leitura
+    const lista = document.getElementById('insights');
+    let html = '';
+    if(iMelhor >= 0){
+      html += '<li>Melhor ' + cfg.un + ': <strong>' + escapar(itens[iMelhor].nome) + '</strong>, com ' + formatarMoeda(itens[iMelhor].valor) + '.</li>';
+    }
+    if(iPior >= 0){
+      html += '<li>Pior ' + cfg.un + ': <strong>' + escapar(itens[iPior].nome) + '</strong>, com ' + formatarMoeda(itens[iPior].valor) + '.</li>';
+    }
+    if(completos.length >= 2){
+      const ult = completos[completos.length - 1].it, ant = completos[completos.length - 2].it;
+      const v = variacao(ult, ant);
+      if(v !== null){
+        const sobe = v >= 0;
+        html += '<li>Comparando os dois últimos períodos completos: <strong>' + escapar(ult.nome) + '</strong> vendeu <strong class="' + (sobe ? 'sobe' : 'desce') + '">'
+              + Math.abs(v).toFixed(1).replace('.', ',') + '% ' + (sobe ? 'a mais' : 'a menos') + '</strong> que <strong>' + escapar(ant.nome) + '</strong>.</li>';
+      }
+    }
+    if(temVenda) html += '<li class="nota">A barra tracejada ainda está em andamento: ela entra no total, mas não na média, no melhor, no pior nem na comparação.</li>';
+    lista.innerHTML = html;
+
+    atualizarPainelDemo();
+  }
+
+  // ===== Dicas ao passar o mouse / focar =====
+  const caixa = document.getElementById('chartBox');
+  const dica = document.getElementById('tip');
+
+  function mostrarDica(g){
+    const it = itensAtuais[Number(g.dataset.i)];
+    if(!it) return;
+    const ticket = it.vendas > 0 ? it.valor / it.vendas : 0;
+    dica.innerHTML = '<strong>' + escapar(it.nome.charAt(0).toUpperCase() + it.nome.slice(1)) + '</strong>'
+      + formatarMoeda(it.valor) + '<br>' + it.vendas.toLocaleString('pt-BR') + ' venda(s)'
+      + (ticket ? ' · média ' + formatarMoeda(ticket) : '')
+      + (it.parcial ? '<br>em andamento' : '');
+    dica.hidden = false;
+    const barra = (g.querySelector('.b') || g).getBoundingClientRect();
+    const cx = caixa.getBoundingClientRect();
+    let left = barra.left - cx.left + barra.width / 2;
+    const meia = dica.offsetWidth / 2;
+    left = Math.max(meia + 4, Math.min(cx.width - meia - 4, left));
+    let top = barra.top - cx.top - 8;
+    if(top - dica.offsetHeight < 0) top = barra.bottom - cx.top + dica.offsetHeight + 8;
+    dica.style.left = left + 'px';
+    dica.style.top = top + 'px';
+  }
+  function esconderDica(){ dica.hidden = true; }
+
+  caixa.addEventListener('mouseover', e => { const g = e.target.closest('.barra'); g ? mostrarDica(g) : esconderDica(); });
+  caixa.addEventListener('mouseleave', esconderDica);
+  caixa.addEventListener('focusin', e => { const g = e.target.closest('.barra'); if(g) mostrarDica(g); });
+  caixa.addEventListener('focusout', esconderDica);
+
+  // ===== Botões de período =====
+  document.querySelectorAll('.vista-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      vistaAtual = btn.dataset.vista;
+      document.querySelectorAll('.vista-btn').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+      esconderDica();
+      atualizarTela();
+    });
+  });
+
+  // ===== Dados de demonstração =====
+  // Gerador com semente fixa: sempre produz a mesma "história" de vendas.
+  function criarAleatorio(semente){
+    let a = semente >>> 0;
+    return function(){
+      a = (a + 0x6D2B79F5) >>> 0;
+      let t = a;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  const MULT_SEMANA = [0.92, 0.72, 0.80, 0.86, 0.96, 1.22, 1.38];                            // dom ... sáb
+  const MULT_MES    = [0.86, 0.84, 0.95, 1.00, 1.06, 1.08, 0.97, 0.95, 0.97, 1.03, 1.10, 1.36]; // jan ... dez
+
+  function gerarDiasDemo(){
+    const hoje = new Date();
+    hoje.setHours(0, 0, 0, 0);
+    const inicio = new Date(hoje.getFullYear() - 4, 0, 1);
+    const ontem = somarDias(hoje, -1);
+    const alea = criarAleatorio(20261127);
+    const dias = [];
+    let indice = 0;
+
+    for(let d = new Date(inicio); d <= ontem; d = somarDias(d, 1), indice++){
+      const dow = d.getDay(), mes = d.getMonth(), dia = d.getDate();
+      let alvo = 1150 * MULT_SEMANA[dow] * MULT_MES[mes] * Math.pow(1.07, indice / 365);
+      alvo *= 0.82 + alea() * 0.36;                       // variação normal de cada dia
+      if(alea() < 0.05) alvo *= 0.55;                     // dia fraco (chuva, por exemplo)
+      if(mes === 11 && dia === 24) alvo *= 1.35;          // véspera de Natal
+      if(mes === 11 && dia === 25) alvo *= 0.25;          // Natal
+      if(mes === 11 && dia === 31) alvo *= 1.25;          // ano-novo
+      if(mes === 0 && dia === 1)   alvo *= 0.30;          // 1º de janeiro
+      if(mes === 4 && dow === 0 && dia >= 8 && dia <= 14) alvo *= 1.30;  // Dia das Mães
+      const vendas = Math.max(1, Math.round(alvo / (78 + alea() * 40)));
+      dias.push([dataLocal(d), Math.round(alvo * 100) / 100, vendas]);
+    }
+    return dias;
+  }
+
+  function mostrarMsgDemo(texto, erro){
+    const el = document.getElementById('msgDemo');
+    el.textContent = texto;
+    el.classList.toggle('erro', !!erro);
+  }
+
+  function atualizarPainelDemo(){
+    const demo = carregarDemo();
+    const status = document.getElementById('demoStatus');
+    if(demo && demo.dias.length){
+      const primeiro = demo.dias[0][0], ultimo = demo.dias[demo.dias.length - 1][0];
+      const soma = demo.dias.reduce((s, d) => s + d[1], 0);
+      status.textContent = demo.dias.length.toLocaleString('pt-BR') + ' dias simulados (' + paraData(primeiro).toLocaleDateString('pt-BR')
+                         + ' a ' + paraData(ultimo).toLocaleDateString('pt-BR') + '), somando ' + formatarMoeda(soma) + '.';
+    }else{
+      status.textContent = 'Nenhum dado de demonstração salvo.';
+    }
+    document.getElementById('btnRemoverDemo').disabled = !(demo && demo.dias.length);
+    document.getElementById('chkMostrarDemo').disabled = !(demo && demo.dias.length);
+    document.getElementById('chkMostrarDemo').checked = mostrarDemoLigado();
+  }
+
+  document.getElementById('btnGerarDemo').addEventListener('click', () => {
+    const dias = gerarDiasDemo();
+    try{
+      localStorage.setItem(CHAVE_DEMO, JSON.stringify({ versao: 1, gerado: dataLocal(new Date()), dias: dias }));
+      localStorage.setItem(CHAVE_MOSTRAR_DEMO, '1');
+    }catch(e){
+      mostrarMsgDemo('Não foi possível salvar os dados de demonstração neste navegador.', true);
+      return;
+    }
+    mostrarMsgDemo('Pronto! ' + dias.length.toLocaleString('pt-BR') + ' dias de vendas simuladas foram criados.', false);
+    atualizarTela();
+  });
+
+  document.getElementById('btnRemoverDemo').addEventListener('click', () => {
+    if(!window.confirm('Remover os dados de demonstração? As vendas reais não serão apagadas.')) return;
+    try{ localStorage.removeItem(CHAVE_DEMO); }catch(e){}
+    mostrarMsgDemo('Dados de demonstração removidos. As vendas reais continuam intactas.', false);
+    atualizarTela();
+  });
+
+  document.getElementById('chkMostrarDemo').addEventListener('change', e => {
+    try{ localStorage.setItem(CHAVE_MOSTRAR_DEMO, e.target.checked ? '1' : '0'); }catch(err){}
+    mostrarMsgDemo('', false);
+    atualizarTela();
+  });
+
+  // ===== Início e atualização automática =====
+  atualizarTela();
+
+  window.addEventListener('storage', e => {
+    if(e.key === CHAVE_VENDAS || e.key === CHAVE_DEMO || e.key === CHAVE_MOSTRAR_DEMO || e.key === null) atualizarTela();
+  });
+  window.addEventListener('pageshow', e => { if(e.persisted) atualizarTela(); });
+  document.addEventListener('visibilitychange', () => { if(!document.hidden) atualizarTela(); });
+</script>
+
+</body>
+</html>
