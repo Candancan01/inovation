@@ -735,6 +735,75 @@
   .busca-item mark{ background:#FBE3A8; color:inherit; border-radius:3px; padding:0 1px; }
   .busca-sufixo{ margin-left:0.4rem; font-size:0.82rem; font-weight:800; color:var(--tomato); }
   .busca-vazio{ padding:0.7rem; color:var(--muted); font-weight:700; font-size:0.95rem; }
+
+  /* ===== Sugestões de promoção ===== */
+  .action-sugestao{
+    background:var(--mustard);
+    color:var(--forest-dark);
+    box-shadow:0 4px 0 #C98A1E;
+  }
+  .action-sugestao:hover{ background:#F5BA55; }
+
+  .sug-card{ max-width:36rem; display:flex; flex-direction:column; overflow:hidden; }
+  .sug-intro{ color:var(--muted); font-weight:700; font-size:0.95rem; line-height:1.5; margin-bottom:0.9rem; }
+  .sug-todos{
+    display:flex; align-items:center; gap:0.6rem;
+    font-weight:800; font-size:0.95rem;
+    margin-bottom:0.6rem; cursor:pointer; user-select:none;
+  }
+  .sug-todos input, .sug-check{ width:1.2rem; height:1.2rem; accent-color:var(--forest); cursor:pointer; flex-shrink:0; }
+  .sug-lista{
+    display:flex; flex-direction:column; gap:0.6rem;
+    overflow-y:auto;
+    min-height:0;
+    padding:0.2rem 0.2rem 0.4rem 0;
+    margin-bottom:0.8rem;
+  }
+  .sug-item{
+    display:flex; align-items:center; gap:0.85rem;
+    border:2px solid var(--line);
+    border-radius:1rem;
+    padding:0.8rem 0.95rem;
+    cursor:pointer;
+    background:var(--card);
+    transition:border-color .15s ease, background .15s ease;
+  }
+  .sug-item:has(.sug-check:checked){ border-color:var(--forest); background:#F4F9F5; }
+  .sug-info{ flex:1; min-width:0; }
+  .sug-nome{ font-weight:800; font-size:1.02rem; }
+  .sug-meta{ color:var(--muted); font-weight:700; font-size:0.85rem; margin-top:0.15rem; }
+  .sug-preco{ font-weight:700; font-size:0.92rem; margin-top:0.25rem; }
+  .sug-preco s{ color:var(--muted); }
+  .sug-preco strong{ color:var(--tomato); font-weight:800; }
+  .sug-pct{
+    flex-shrink:0;
+    min-width:4.2rem;
+    text-align:center;
+    font-family:'Space Mono', monospace;
+    font-weight:700;
+    font-size:1.05rem;
+    padding:0.45rem 0.6rem;
+    border-radius:0.8rem;
+    background:#EAF3EC; color:var(--forest-dark);
+  }
+  .sug-pct.alta{ background:#FBE8E4; color:var(--tomato); }
+  .sug-pct.media{ background:#FCEFD3; color:#8A5A1E; }
+  .sug-vazio{ display:none; text-align:center; color:var(--muted); font-weight:700; padding:1.4rem 0.5rem 1.6rem; line-height:1.5; }
+  .sug-regra{ color:var(--muted); font-size:0.8rem; font-weight:700; line-height:1.45; margin-bottom:0.6rem; }
+  .modal-save:disabled{ opacity:0.5; cursor:not-allowed; box-shadow:0 4px 0 var(--forest-dark); transform:none; }
+
+  .toast{
+    position:fixed; left:50%; bottom:1.5rem;
+    transform:translateX(-50%);
+    background:var(--forest); color:var(--cream);
+    padding:0.85rem 1.4rem;
+    border-radius:999px;
+    font-weight:800; font-size:0.98rem;
+    box-shadow:0 1rem 2rem rgba(0,0,0,0.25);
+    z-index:90;
+    max-width:calc(100vw - 2rem);
+    text-align:center;
+  }
 </style>
 </head>
 <body>
@@ -834,6 +903,10 @@
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M4 7h16M9 7V5a1 1 0 011-1h4a1 1 0 011 1v2m-8 0v12a2 2 0 002 2h6a2 2 0 002-2V7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
           Remover promoção
         </button>
+        <button class="action-btn action-sugestao" id="btnSugestoes">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 18h6M10 21h4M12 3a6 6 0 00-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0012 3z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Sugestões de promoção
+        </button>
       </div>
 
       <div class="select-banner" id="selectBanner">
@@ -904,6 +977,22 @@
 </div>
 
 <!-- ===== MODAL: Confirmar exclusão ===== -->
+<div class="modal-overlay" id="modalSugestoes">
+  <div class="modal-card sug-card">
+    <div class="modal-head">
+      <h2>Sugestões de promoção</h2>
+      <button class="modal-close" id="fecharModalSugestoes" aria-label="Fechar">✕</button>
+    </div>
+    <p class="sug-intro" id="sugIntro"></p>
+    <label class="sug-todos" id="sugTodosWrap"><input type="checkbox" id="sugTodos" checked> Selecionar todas</label>
+    <div class="sug-lista" id="sugLista"></div>
+    <div class="sug-vazio" id="sugVazio"></div>
+    <p class="sug-regra" id="sugRegra">Quanto menos dias para vencer, maior o desconto sugerido. Estoque grande (20 unid. ou mais) aumenta um pouco a porcentagem. A promoção vale até o dia anterior ao vencimento.</p>
+    <div class="modal-erro" id="sugErro" role="alert"></div>
+    <button type="button" class="modal-save" id="btnConfirmarSugestoes">Confirmar e lançar promoções</button>
+  </div>
+</div>
+
 <div class="modal-overlay" id="modalExcluir">
   <div class="modal-card confirm-card">
     <div class="confirm-icon">
@@ -1449,6 +1538,181 @@
     salvarPromocoes();
     modalExcluir.classList.remove('show');
     sairDoModoSelecao();
+  });
+
+
+  // ===== Sugestões de promoção =====
+  // Produtos que ainda vão vencer (até DIAS_SUGESTAO dias), têm estoque e ainda não têm
+  // promoção ativa. O desconto sugerido cresce conforme a validade se aproxima.
+  const DIAS_SUGESTAO = 30;
+
+  const btnSugestoes = document.getElementById('btnSugestoes');
+  const modalSugestoes = document.getElementById('modalSugestoes');
+  const fecharModalSugestoes = document.getElementById('fecharModalSugestoes');
+  const sugIntro = document.getElementById('sugIntro');
+  const sugTodos = document.getElementById('sugTodos');
+  const sugTodosWrap = document.getElementById('sugTodosWrap');
+  const sugLista = document.getElementById('sugLista');
+  const sugVazio = document.getElementById('sugVazio');
+  const sugRegra = document.getElementById('sugRegra');
+  const sugErro = document.getElementById('sugErro');
+  const btnConfirmarSugestoes = document.getElementById('btnConfirmarSugestoes');
+  let sugestoesAtuais = [];
+
+  function diasAteVencerSug(iso){
+    const hoje = new Date();
+    hoje.setHours(0, 0, 0, 0);
+    return Math.round((new Date(iso + 'T00:00:00') - hoje) / 86400000);
+  }
+
+  function isoLocal(data){
+    return data.getFullYear() + '-' + String(data.getMonth() + 1).padStart(2, '0') + '-' + String(data.getDate()).padStart(2, '0');
+  }
+
+  function descontoSugerido(dias, quantidade){
+    let desconto = dias <= 3 ? 40 : dias <= 7 ? 30 : dias <= 15 ? 20 : 10;
+    if(quantidade >= 40) desconto += 10;
+    else if(quantidade >= 20) desconto += 5;
+    return Math.min(desconto, 50);
+  }
+
+  function gerarSugestoes(){
+    produtos = carregarProdutos();
+    promocoes = limparOrfas(carregarPromocoes());
+
+    return produtos
+      .filter(p => p.validade && !esgotado(p))
+      .map(p => ({ prod: p, dias: diasAteVencerSug(p.validade) }))
+      .filter(x => x.dias >= 0 && x.dias <= DIAS_SUGESTAO)
+      .filter(x => !promocoes.some(pr => pr.produtoId === x.prod.id && !promocaoExpirada(pr)))
+      .map(x => {
+        const quantidade = Number(x.prod.quantidade) || 0;
+        const original = Number(x.prod.preco) || 0;
+        const desconto = descontoSugerido(x.dias, quantidade);
+        // vale até o dia anterior ao vencimento (se vence hoje, vale só hoje)
+        const fim = new Date(x.prod.validade + 'T00:00:00');
+        if(x.dias >= 1) fim.setDate(fim.getDate() - 1);
+        return {
+          produtoId: x.prod.id,
+          nome: x.prod.nome,
+          dias: x.dias,
+          vencimento: x.prod.validade,
+          quantidade,
+          original,
+          desconto,
+          precoPromo: Math.round(original * (1 - desconto / 100) * 100) / 100,
+          validadePromo: isoLocal(fim),
+        };
+      })
+      // mais urgentes primeiro; em empate, quem tem mais dinheiro parado em estoque
+      .sort((a, b) => a.dias - b.dias || (b.quantidade * b.original) - (a.quantidade * a.original));
+  }
+
+  function textoDias(dias){
+    return dias === 0 ? 'Vence hoje' : dias === 1 ? 'Vence amanhã' : `Vence em ${dias} dias`;
+  }
+
+  function atualizarContadorSugestoes(){
+    const checks = [...sugLista.querySelectorAll('.sug-check')];
+    const marcados = checks.filter(c => c.checked).length;
+    sugTodos.checked = checks.length > 0 && marcados === checks.length;
+    btnConfirmarSugestoes.disabled = marcados === 0;
+    btnConfirmarSugestoes.textContent = marcados > 0
+      ? `Confirmar e lançar ${marcados} promoç${marcados > 1 ? 'ões' : 'ão'}`
+      : 'Confirmar e lançar promoções';
+    sugErro.textContent = '';
+  }
+
+  function renderizarSugestoes(){
+    const tem = sugestoesAtuais.length > 0;
+    sugLista.style.display = tem ? 'flex' : 'none';
+    sugTodosWrap.style.display = tem ? 'flex' : 'none';
+    sugRegra.style.display = tem ? 'block' : 'none';
+    sugVazio.style.display = tem ? 'none' : 'block';
+
+    if(!tem){
+      sugIntro.textContent = '';
+      sugVazio.textContent = `Nenhum produto com estoque vence nos próximos ${DIAS_SUGESTAO} dias sem uma promoção ativa. Está tudo certo por aqui!`;
+      sugLista.innerHTML = '';
+      btnConfirmarSugestoes.disabled = true;
+      btnConfirmarSugestoes.textContent = 'Confirmar e lançar promoções';
+      return;
+    }
+
+    sugIntro.textContent = `${sugestoesAtuais.length} produto${sugestoesAtuais.length > 1 ? 's vencem' : ' vence'} em até ${DIAS_SUGESTAO} dias e ainda não ${sugestoesAtuais.length > 1 ? 'têm' : 'tem'} promoção. Veja o desconto sugerido, desmarque o que não quiser e confirme.`;
+    sugLista.innerHTML = sugestoesAtuais.map(s => {
+      const nivel = s.desconto >= 35 ? 'alta' : s.desconto >= 20 ? 'media' : '';
+      return `
+        <label class="sug-item">
+          <input type="checkbox" class="sug-check" data-id="${s.produtoId}" checked>
+          <div class="sug-info">
+            <div class="sug-nome">${escapeHtml(s.nome)}</div>
+            <div class="sug-meta">${textoDias(s.dias)} (${formatarData(s.vencimento)}) · ${s.quantidade} unid. em estoque</div>
+            <div class="sug-preco"><s>${formatarPreco(s.original)}</s> → <strong>${formatarPreco(s.precoPromo)}</strong> · válida até ${formatarData(s.validadePromo)}</div>
+          </div>
+          <div class="sug-pct ${nivel}">-${s.desconto}%</div>
+        </label>`;
+    }).join('');
+    atualizarContadorSugestoes();
+  }
+
+  function abrirSugestoes(){
+    sairDoModoSelecao();
+    sugestoesAtuais = gerarSugestoes();
+    renderizarSugestoes();
+    modalSugestoes.classList.add('show');
+  }
+  function fecharSugestoes(){
+    modalSugestoes.classList.remove('show');
+  }
+
+  function mostrarAviso(texto){
+    const el = document.createElement('div');
+    el.className = 'toast';
+    el.setAttribute('role', 'status');
+    el.textContent = texto;
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 4500);
+  }
+
+  btnSugestoes.addEventListener('click', abrirSugestoes);
+  fecharModalSugestoes.addEventListener('click', fecharSugestoes);
+  modalSugestoes.addEventListener('click', (e) => { if(e.target === modalSugestoes) fecharSugestoes(); });
+  sugLista.addEventListener('change', atualizarContadorSugestoes);
+  sugTodos.addEventListener('change', () => {
+    sugLista.querySelectorAll('.sug-check').forEach(c => { c.checked = sugTodos.checked; });
+    atualizarContadorSugestoes();
+  });
+
+  btnConfirmarSugestoes.addEventListener('click', () => {
+    const marcados = [...sugLista.querySelectorAll('.sug-check:checked')].map(c => Number(c.dataset.id));
+    if(marcados.length === 0){
+      sugErro.textContent = 'Marque pelo menos uma promoção para lançar.';
+      return;
+    }
+
+    // confere de novo com os dados de agora (Produtos/Promoções podem ter mudado em outra aba)
+    const aindaValidas = new Set(gerarSugestoes().map(x => x.produtoId));
+    proximoId = promocoes.reduce((m, p) => Math.max(m, p.id), 0) + 1;
+
+    let lancadas = 0;
+    sugestoesAtuais.forEach(s => {
+      if(!marcados.includes(s.produtoId) || !aindaValidas.has(s.produtoId)) return;
+      promocoes.push({ id: proximoId++, produtoId: s.produtoId, desconto: s.desconto, validade: s.validadePromo });
+      lancadas++;
+    });
+
+    salvarPromocoes();
+    renderizarPromocoes();
+    fecharSugestoes();
+
+    if(lancadas === 0){
+      mostrarAviso('Nenhuma promoção foi lançada: os produtos mudaram. Abra as sugestões de novo.');
+    } else if(lancadas < marcados.length){
+      mostrarAviso(`${lancadas} promoç${lancadas > 1 ? 'ões lançadas' : 'ão lançada'}. ${marcados.length - lancadas} não pôde ser lançada porque o produto mudou.`);
+    } else {
+      mostrarAviso(`${lancadas} promoç${lancadas > 1 ? 'ões lançadas' : 'ão lançada'} no sistema!`);
+    }
   });
 
   renderizarPromocoes();
