@@ -1,0 +1,1496 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mercadinho Bom Preço — Análises</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,600;0,700;1,500;1,600&family=Nunito:wght@400;600;700;800;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream:#FAF3E4;
+    --card:#FFFDF8;
+    --forest:#1F4D3A;
+    --forest-dark:#163A2B;
+    --tomato:#E8543A;
+    --mustard:#F0AD3D;
+    --charcoal:#2B2620;
+    --muted:#867C69;
+    --line:#E7DFCC;
+    --focus:#2C6B4F;
+    --text-scale:1;
+  }
+
+  *{margin:0;padding:0;box-sizing:border-box;}
+
+  html{ font-size:calc(16px * var(--text-scale)); }
+
+  body{
+    font-family:'Nunito', sans-serif;
+    color:var(--charcoal);
+    background:var(--cream);
+    min-height:100vh;
+  }
+
+  a{ text-decoration:none; color:inherit; }
+
+  .app{
+    display:flex;
+    min-height:100vh;
+  }
+
+  /* ===== SIDEBAR ===== */
+  .sidebar{
+    width:16rem;
+    flex-shrink:0;
+    background:var(--forest);
+    color:var(--cream);
+    display:flex;
+    flex-direction:column;
+    padding:1.75rem 1.25rem;
+  }
+
+  .side-brand{
+    display:flex;
+    align-items:center;
+    gap:0.75rem;
+    padding:0 0.25rem 1.75rem;
+    margin-bottom:1.5rem;
+    border-bottom:1px solid rgba(250,243,228,0.14);
+  }
+
+  .side-brand-icon{
+    width:2.6rem; height:2.6rem;
+    background:var(--mustard);
+    border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Fraunces', serif;
+    font-weight:700;
+    font-size:1.1rem;
+    color:var(--forest-dark);
+    flex-shrink:0;
+  }
+
+  .side-brand-name{ font-weight:800; font-size:1rem; line-height:1.25; }
+  .side-brand-sub{ font-size:0.78rem; color:rgba(250,243,228,0.6); font-weight:700; }
+
+  nav.side-nav{
+    display:flex;
+    flex-direction:column;
+    gap:0.4rem;
+    flex:1;
+  }
+
+  .nav-item{
+    display:flex;
+    align-items:center;
+    gap:0.85rem;
+    padding:0.85rem 1rem;
+    border-radius:0.9rem;
+    font-weight:700;
+    font-size:1.02rem;
+    color:rgba(250,243,228,0.75);
+    transition:background .15s ease, color .15s ease;
+  }
+
+  .nav-item svg{ flex-shrink:0; }
+
+  .nav-item:hover{
+    background:rgba(250,243,228,0.08);
+    color:var(--cream);
+  }
+
+  .nav-item.active{
+    background:var(--cream);
+    color:var(--forest-dark);
+    box-shadow:0 3px 0 rgba(0,0,0,0.1);
+  }
+
+  .side-foot{
+    padding-top:1.5rem;
+    margin-top:1rem;
+    border-top:1px solid rgba(250,243,228,0.14);
+  }
+
+  .user-chip{
+    display:flex;
+    align-items:center;
+    gap:0.75rem;
+    padding:0.6rem 0.5rem;
+    border-radius:0.9rem;
+  }
+
+  .user-avatar{
+    width:2.4rem; height:2.4rem;
+    border-radius:50%;
+    background:rgba(250,243,228,0.15);
+    display:flex; align-items:center; justify-content:center;
+    font-weight:800;
+    font-size:1rem;
+    flex-shrink:0;
+  }
+
+  .user-name{ font-weight:800; font-size:0.95rem; }
+  .user-role{ font-size:0.78rem; color:rgba(250,243,228,0.6); font-weight:700; }
+
+  .logout{
+    display:flex;
+    align-items:center;
+    gap:0.7rem;
+    margin-top:0.6rem;
+    padding:0.7rem 0.5rem;
+    border-radius:0.7rem;
+    font-weight:700;
+    font-size:0.92rem;
+    color:rgba(250,243,228,0.65);
+    transition:background .15s ease, color .15s ease;
+  }
+  .logout:hover{ background:rgba(250,243,228,0.08); color:var(--cream); }
+
+  /* ===== CONTENT ===== */
+  .content-wrap{
+    flex:1;
+    display:flex;
+    flex-direction:column;
+    min-width:0;
+  }
+
+  .topbar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:1rem;
+    padding:1.5rem 2rem;
+    flex-wrap:wrap;
+  }
+
+  .greeting h1{
+    font-family:'Fraunces', serif;
+    font-style:italic;
+    font-weight:600;
+    font-size:1.55rem;
+    margin-bottom:0.2rem;
+  }
+  .greeting p{ color:var(--muted); font-weight:700; font-size:0.95rem; }
+
+  .text-size{
+    display:flex; align-items:center; gap:0.4rem;
+    background:var(--card);
+    border:2px solid var(--line);
+    border-radius:999px;
+    padding:0.3rem;
+  }
+  .text-size span{ font-size:0.8rem; font-weight:700; color:var(--muted); padding:0 0.3rem; }
+  .text-btn{
+    width:2.4rem; height:2.4rem;
+    border:none;
+    background:var(--cream);
+    border-radius:50%;
+    font-family:'Nunito', sans-serif;
+    font-weight:800;
+    font-size:0.95rem;
+    color:var(--forest-dark);
+    cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+    transition:background .15s ease, transform .1s ease;
+  }
+  .text-btn:hover{ background:#EFE7D4; }
+  .text-btn:active{ transform:scale(0.92); }
+
+  main.dashboard{
+    padding:0.5rem 2rem 2.5rem;
+    flex:1;
+  }
+
+  .stats-grid{
+    display:grid;
+    grid-template-columns:repeat(4, 1fr);
+    gap:1.25rem;
+    margin-bottom:2rem;
+  }
+
+  .stat-card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:1.1rem;
+    padding:1.4rem 1.4rem;
+    box-shadow:0 0.6rem 1.6rem rgba(31,77,58,0.06);
+  }
+
+  .stat-icon{
+    width:2.6rem; height:2.6rem;
+    border-radius:0.8rem;
+    display:flex; align-items:center; justify-content:center;
+    margin-bottom:0.9rem;
+  }
+  .stat-icon.green{ background:#EAF3EC; }
+  .stat-icon.amber{ background:#FDF1DE; }
+  .stat-icon.red{ background:#FBE8E4; }
+  .stat-icon.blue{ background:#E9F1F3; }
+
+  .stat-value{
+    font-family:'Fraunces', serif;
+    font-weight:700;
+    font-size:1.65rem;
+    margin-bottom:0.2rem;
+  }
+  .stat-label{ font-size:0.9rem; font-weight:700; color:var(--muted); }
+
+  .panels{
+    display:grid;
+    grid-template-columns:1.4fr 1fr;
+    gap:1.5rem;
+  }
+
+  .panel{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:1.1rem;
+    padding:1.6rem 1.6rem;
+    box-shadow:0 0.6rem 1.6rem rgba(31,77,58,0.06);
+  }
+
+  .panel h2{
+    font-size:1.15rem;
+    font-weight:800;
+    margin-bottom:1.1rem;
+  }
+
+  .list-row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:1rem;
+    padding:0.75rem 0;
+    border-bottom:1px dashed var(--line);
+    font-weight:700;
+    font-size:0.95rem;
+  }
+  .list-row:last-child{ border-bottom:none; }
+  .list-row .tag{
+    font-family:'Space Mono', monospace;
+    font-size:0.72rem;
+    padding:0.25rem 0.6rem;
+    border-radius:999px;
+    font-weight:700;
+  }
+  .tag.low{ background:#FBE8E4; color:var(--tomato); }
+  .tag.ok{ background:#EAF3EC; color:var(--forest); }
+
+  .quick-actions{
+    display:flex;
+    flex-direction:column;
+    gap:0.75rem;
+  }
+  .quick-btn{
+    display:flex;
+    align-items:center;
+    gap:0.8rem;
+    padding:0.9rem 1rem;
+    border-radius:0.9rem;
+    background:var(--cream);
+    border:1px solid var(--line);
+    font-weight:800;
+    font-size:0.95rem;
+    transition:background .15s ease, transform .1s ease;
+  }
+  .quick-btn:hover{ background:#F1E8D4; }
+  .quick-btn:active{ transform:scale(0.98); }
+  .quick-btn svg{ flex-shrink:0; }
+
+  /* ===== MOBILE: sidebar becomes bottom nav ===== */
+  @media (max-width:900px){
+    .app{ flex-direction:column; }
+
+    .sidebar{
+      width:100%;
+      flex-direction:row;
+      align-items:center;
+      padding:0.75rem 1rem;
+      position:fixed;
+      bottom:0; left:0; right:0;
+      z-index:10;
+      box-shadow:0 -0.5rem 1.5rem rgba(0,0,0,0.15);
+    }
+    .side-brand, .side-foot{ display:none; }
+    nav.side-nav{
+      flex-direction:row;
+      justify-content:space-between;
+      width:100%;
+      gap:0.2rem;
+    }
+    .nav-item{
+      flex-direction:column;
+      gap:0.25rem;
+      padding:0.5rem 0.4rem;
+      font-size:0.7rem;
+      text-align:center;
+      flex:1;
+    }
+    .nav-item.active{ box-shadow:none; }
+    nav.side-nav{ overflow-x:auto; scrollbar-width:none; }
+    .nav-item{ min-width:4.3rem; }
+
+    .content-wrap{ padding-bottom:5.5rem; }
+    .topbar{ padding:1.25rem 1.25rem 0.5rem; }
+    main.dashboard{ padding:0.5rem 1.25rem 2rem; }
+    .stats-grid{ grid-template-columns:repeat(2, 1fr); }
+    .panels{ grid-template-columns:1fr; }
+  }
+
+  @media (max-width:520px){
+    .stats-grid{ grid-template-columns:1fr; }
+  }
+
+  input:focus-visible, .text-btn:focus-visible, .nav-item:focus-visible, .quick-btn:focus-visible{
+    outline:3px solid var(--focus);
+    outline-offset:2px;
+  }
+
+  /* ===== GRÁFICOS ===== */
+  .vistas{
+    display:flex; flex-wrap:wrap; gap:0.6rem;
+    margin-bottom:1.5rem;
+  }
+  .vista-btn{
+    border:2px solid var(--line);
+    background:var(--card);
+    color:var(--charcoal);
+    font-family:'Nunito', sans-serif;
+    font-weight:800;
+    font-size:1rem;
+    padding:0.7rem 1.3rem;
+    border-radius:999px;
+    cursor:pointer;
+    transition:background .15s ease, border-color .15s ease, transform .1s ease;
+  }
+  .vista-btn:hover{ background:#F1E8D4; }
+  .vista-btn:active{ transform:scale(0.97); }
+  .vista-btn[aria-pressed="true"]{
+    background:var(--forest);
+    border-color:var(--forest);
+    color:var(--cream);
+  }
+  .vista-btn:focus-visible, .demo-btn:focus-visible, .barra:focus-visible{
+    outline:3px solid var(--focus);
+    outline-offset:2px;
+  }
+
+  .stat-value.pequeno{ font-size:1.3rem; }
+  .stat-extra{ font-size:0.82rem; font-weight:700; color:var(--muted); margin-top:0.15rem; }
+
+  .chart-panel{ margin-bottom:1.5rem; }
+  .chart-head{
+    display:flex; align-items:flex-start; justify-content:space-between;
+    gap:1rem; flex-wrap:wrap; margin-bottom:0.4rem;
+  }
+  .chart-head h2{ margin-bottom:0.2rem; }
+  .chart-sub{ color:var(--muted); font-weight:700; font-size:0.9rem; }
+  .selo{
+    font-family:'Space Mono', monospace;
+    font-size:0.72rem; font-weight:700;
+    padding:0.3rem 0.7rem; border-radius:999px;
+    background:#FDF1DE; color:#8A5A0B;
+  }
+  .selo[hidden]{ display:none; }
+
+  .legenda{
+    display:flex; flex-wrap:wrap; gap:0.4rem 1.2rem;
+    margin:0.8rem 0 0.4rem;
+    font-size:0.85rem; font-weight:700; color:var(--muted);
+  }
+  .legenda span{ display:inline-flex; align-items:center; gap:0.4rem; }
+  .legenda i{ width:0.95rem; height:0.95rem; border-radius:0.25rem; display:inline-block; }
+  .lg-melhor{ background:var(--forest); }
+  .lg-pior{ background:var(--tomato); }
+  .lg-normal{ background:#8DB5A0; }
+  .lg-parcial{
+    background:repeating-linear-gradient(45deg,#F0AD3D 0 3px,#FDF1DE 3px 7px);
+    border:1.5px dashed var(--mustard);
+  }
+
+  .chart-scroll{ overflow-x:auto; }
+  .chart-box{ position:relative; min-width:34rem; }
+  .chart-box svg{ width:100%; height:auto; display:block; }
+  .eixo-txt{ fill:var(--muted); font:700 12px 'Nunito', sans-serif; }
+  .eixo-forte{ fill:var(--charcoal); font:800 13px 'Nunito', sans-serif; }
+  .valor-txt{ fill:var(--charcoal); font:700 12px 'Nunito', sans-serif; }
+  .valor-forte{ font-weight:900; }
+  .grade{ stroke:var(--line); stroke-width:1; }
+  .grade-base{ stroke:#CFC5AE; stroke-width:1.5; }
+  .barra{ cursor:pointer; outline:none; }
+  .barra .b{
+    transform-box:fill-box; transform-origin:bottom;
+    animation:cresce .55s ease both;
+  }
+  .barra:hover .b, .barra:focus .b{ filter:brightness(1.08); }
+  .barra:focus .b{ stroke:var(--charcoal); stroke-width:2; }
+  @keyframes cresce{ from{ transform:scaleY(0); } to{ transform:scaleY(1); } }
+  @media (prefers-reduced-motion:reduce){ .barra .b{ animation:none; } }
+
+  .tip{
+    position:absolute; z-index:5;
+    background:var(--charcoal); color:var(--cream);
+    padding:0.6rem 0.8rem; border-radius:0.7rem;
+    font-size:0.85rem; font-weight:700; line-height:1.4;
+    pointer-events:none; white-space:nowrap;
+    box-shadow:0 0.5rem 1.2rem rgba(0,0,0,0.25);
+    transform:translate(-50%, -100%);
+  }
+  .tip[hidden]{ display:none; }
+  .tip strong{ display:block; font-size:0.95rem; }
+
+  .vazio{
+    text-align:center; padding:2.5rem 1rem; color:var(--muted); font-weight:700;
+  }
+
+  .insights{ list-style:none; margin-top:1rem; display:grid; gap:0.5rem; }
+  .insights li{
+    padding:0.7rem 1rem; border-radius:0.8rem; background:var(--cream);
+    border:1px solid var(--line); font-weight:700; font-size:0.95rem;
+  }
+  .insights li.nota{ background:transparent; border-style:dashed; color:var(--muted); font-size:0.85rem; }
+  .sobe{ color:var(--forest); }
+  .desce{ color:var(--tomato); }
+
+  .demo-panel p{ color:var(--muted); font-weight:700; font-size:0.92rem; margin-bottom:0.9rem; max-width:48rem; }
+  .demo-status{
+    font-family:'Space Mono', monospace; font-size:0.8rem; font-weight:700;
+    color:var(--forest); margin-bottom:1rem;
+  }
+  .demo-actions{ display:flex; flex-wrap:wrap; gap:0.7rem; align-items:center; }
+  .demo-btn{
+    border:none; border-radius:0.9rem; padding:0.8rem 1.2rem;
+    font-family:'Nunito', sans-serif; font-weight:800; font-size:0.95rem;
+    cursor:pointer; transition:background .15s ease, transform .1s ease;
+  }
+  .demo-btn.primario{ background:var(--forest); color:var(--cream); }
+  .demo-btn.primario:hover{ background:var(--forest-dark); }
+  .demo-btn.secundario{ background:var(--cream); color:var(--charcoal); border:1px solid var(--line); }
+  .demo-btn.secundario:hover{ background:#F1E8D4; }
+  .demo-btn:active{ transform:scale(0.97); }
+  .demo-btn:disabled{ opacity:0.45; cursor:not-allowed; }
+  .check-demo{
+    display:inline-flex; align-items:center; gap:0.5rem;
+    font-weight:800; font-size:0.92rem; cursor:pointer;
+  }
+  .check-demo input{ width:1.15rem; height:1.15rem; accent-color:var(--forest); }
+  .msg-demo{ margin-top:0.9rem; font-weight:800; font-size:0.9rem; min-height:1.3rem; }
+  .msg-demo.erro{ color:var(--tomato); }
+
+  @media (max-width:900px){
+    .chart-box{ min-width:30rem; }
+  }
+
+  /* ===== ANÁLISES ===== */
+  .vista-btn.mini{ padding:0.45rem 1rem; font-size:0.9rem; }
+  .rank-tools{ display:flex; flex-wrap:wrap; gap:0.6rem; margin:0.9rem 0 1rem; align-items:center; }
+  .rank-tools .rotulo{ font-weight:800; font-size:0.9rem; color:var(--muted); margin-right:0.2rem; }
+  .rank-list{ list-style:none; display:grid; }
+  .rank-row{
+    display:grid; grid-template-columns:2rem minmax(9rem,14rem) 1fr 11rem 5.5rem;
+    align-items:center; gap:0.8rem; padding:0.6rem 0.2rem;
+    border-bottom:1px dashed var(--line);
+  }
+  .rank-row:last-child{ border-bottom:none; }
+  .rank-pos{ font-family:'Space Mono', monospace; font-weight:700; color:var(--muted); }
+  .rank-nome{ font-weight:800; line-height:1.2; }
+  .rank-nome small{ display:block; font-weight:700; color:var(--muted); font-size:0.78rem; }
+  .rank-trilho{ background:#F1E8D4; border-radius:999px; height:0.85rem; overflow:hidden; }
+  .rank-fill{ display:block; height:100%; border-radius:999px; background:#8DB5A0; transform-origin:left; animation:cresceX .5s ease both; }
+  .rank-row.top .rank-fill{ background:var(--forest); }
+  @keyframes cresceX{ from{ transform:scaleX(0); } to{ transform:scaleX(1); } }
+  @media (prefers-reduced-motion:reduce){ .rank-fill{ animation:none; } }
+  .rank-valor{ font-weight:800; text-align:right; font-size:0.92rem; }
+  .rank-valor small{ display:block; color:var(--muted); font-weight:700; font-size:0.78rem; }
+  .rank-var{ font-family:'Space Mono', monospace; font-size:0.75rem; font-weight:700; text-align:right; color:var(--muted); }
+
+  .aviso-parados{
+    display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0.8rem;
+    margin:0.8rem 0 1rem; padding:0.8rem 1rem; border-radius:0.9rem;
+    background:#FDF1DE; border:1px solid #F3DDB4; font-weight:700; font-size:0.92rem; color:#6B4608;
+  }
+  .link-btn{
+    display:inline-block; background:var(--forest); color:var(--cream);
+    padding:0.55rem 1rem; border-radius:0.8rem; font-weight:800; font-size:0.9rem;
+  }
+  .link-btn:hover{ background:var(--forest-dark); }
+  .link-btn:focus-visible{ outline:3px solid var(--focus); outline-offset:2px; }
+
+  .tabela-scroll{ overflow-x:auto; }
+  .parados-tabela{ width:100%; border-collapse:collapse; min-width:34rem; }
+  .parados-tabela th{
+    text-align:left; font-size:0.78rem; font-weight:800; color:var(--muted);
+    text-transform:uppercase; letter-spacing:0.04em; padding:0.5rem 0.6rem; border-bottom:2px solid var(--line);
+  }
+  .parados-tabela td{ padding:0.7rem 0.6rem; border-bottom:1px dashed var(--line); font-weight:700; font-size:0.93rem; vertical-align:top; }
+  .parados-tabela td small{ display:block; color:var(--muted); font-size:0.78rem; font-weight:700; }
+  .parados-tabela .num{ text-align:right; white-space:nowrap; }
+  .parados-tabela th.num{ text-align:right; }
+  .tag.alerta{ background:#FBE8E4; color:var(--tomato); font-family:'Space Mono', monospace; font-size:0.72rem; padding:0.2rem 0.55rem; border-radius:999px; font-weight:700; white-space:nowrap; }
+  .tag.neutro{ background:#F1E8D4; color:var(--muted); font-family:'Space Mono', monospace; font-size:0.72rem; padding:0.2rem 0.55rem; border-radius:999px; font-weight:700; white-space:nowrap; }
+  .mais-btn{ margin-top:1rem; }
+
+  .tag.aviso{ background:#FDF1DE; color:#8A5A0B; font-family:'Space Mono', monospace; font-size:0.72rem; padding:0.2rem 0.55rem; border-radius:999px; font-weight:700; white-space:nowrap; }
+  .repor-acoes{ display:flex; align-items:center; gap:0.8rem; flex-wrap:wrap; }
+  .link-btn.botao{ border:none; cursor:pointer; font-family:'Nunito', sans-serif; }
+  .msg-copia{ font-weight:800; font-size:0.85rem; color:var(--forest); }
+  .msg-copia.erro{ color:var(--tomato); }
+
+  .abas{ display:grid; grid-template-columns:repeat(3, 1fr); gap:0.8rem; margin-bottom:1.5rem; }
+  .aba-btn{
+    display:flex; align-items:center; justify-content:center; gap:0.6rem;
+    border:2px solid var(--line); background:var(--card); color:var(--charcoal);
+    font-family:'Nunito', sans-serif; font-weight:900; font-size:1.1rem;
+    padding:1rem 1.2rem; border-radius:1.1rem; cursor:pointer;
+    box-shadow:0 0.4rem 1.2rem rgba(31,77,58,0.05);
+    transition:background .15s ease, border-color .15s ease, transform .1s ease;
+  }
+  .aba-btn:hover{ background:#F1E8D4; }
+  .aba-btn:active{ transform:scale(0.98); }
+  .aba-btn[aria-selected="true"]{ background:var(--forest); border-color:var(--forest); color:var(--cream); }
+  .aba-btn:focus-visible{ outline:3px solid var(--focus); outline-offset:2px; }
+  .aba-badge{
+    font-family:'Space Mono', monospace; font-size:0.75rem; font-weight:700;
+    min-width:1.6rem; padding:0.15rem 0.5rem; border-radius:999px; text-align:center;
+    background:#FDF1DE; color:#8A5A0B;
+  }
+  .aba-badge.urgente{ background:var(--tomato); color:#fff; }
+  .aba[hidden], .aba-badge[hidden]{ display:none; }
+  @media (max-width:700px){
+    .abas{ gap:0.5rem; }
+    .aba-btn{ font-size:0.9rem; padding:0.8rem 0.4rem; flex-direction:column; gap:0.25rem; }
+  }
+
+  @media (max-width:700px){
+    .parados-tabela{ min-width:0; }
+    .repor-tabela th:nth-child(2), .repor-tabela td:nth-child(2), .repor-tabela th:nth-child(3), .repor-tabela td:nth-child(3), .repor-tabela th:nth-child(4), .repor-tabela td:nth-child(4){ display:none; }
+    #blocoParados .parados-tabela th:nth-child(2), #blocoParados .parados-tabela td:nth-child(2), #blocoParados .parados-tabela th:nth-child(3), #blocoParados .parados-tabela td:nth-child(3){ display:none; }
+    .parados-tabela th, .parados-tabela td{ padding:0.6rem 0.35rem; font-size:0.85rem; }
+    .rank-row{ grid-template-columns:1.6rem 1fr auto; row-gap:0.35rem; }
+    .rank-pos{ grid-column:1; grid-row:1; }
+    .rank-nome{ grid-column:2; grid-row:1; }
+    .rank-valor{ grid-column:3; grid-row:1; }
+    .rank-trilho{ grid-column:2 / -1; grid-row:2; }
+    .rank-var{ grid-column:2 / -1; grid-row:3; text-align:left; }
+  }
+</style>
+</head>
+<body>
+<script>
+  // Bloqueia o acesso direto de funcionários a esta página, mesmo digitando a URL
+  (function(){
+    const tipo = (localStorage.getItem('usuarioTipo') || '').trim().toLowerCase();
+    if(tipo === 'funcional' || tipo === 'funcionário' || tipo === 'funcionario'){
+      window.location.href = 'inicio.html';
+    }
+  })();
+</script>
+
+<div class="app">
+
+  <!-- ===== SIDEBAR ===== -->
+  <aside class="sidebar">
+    <div class="side-brand">
+      <div class="side-brand-icon">M</div>
+      <div>
+        <div class="side-brand-name">Mercadinho Bom Preço</div>
+        <div class="side-brand-sub">Controle de estoque</div>
+      </div>
+    </div>
+
+    <nav class="side-nav">
+      <a class="nav-item" href="inicio.html">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M4 11l8-7 8 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 10v9a1 1 0 001 1h10a1 1 0 001-1v-9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 20v-6h4v6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Início
+      </a>
+      <a class="nav-item" href="perfil.html">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="4" stroke="currentColor" stroke-width="2"/><path d="M4 20c0-4 3.5-7 8-7s8 3 8 7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        Perfil
+      </a>
+      <a class="nav-item" href="produtos.html">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M3 9l9-5 9 5-9 5-9-5z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M3 9v7l9 5 9-5V9" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 14v7" stroke="currentColor" stroke-width="2"/></svg>
+        Produtos
+      </a>
+      <a class="nav-item" href="promocao.html">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M20.6 12.7L12.7 20.6a2 2 0 01-2.8 0l-7.5-7.5a2 2 0 010-2.8L10.3 2.4A2 2 0 0111.7 2H19a2 2 0 012 2v7.3a2 2 0 01-.4 1.4z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="15" cy="7" r="1.5" fill="currentColor"/></svg>
+        Promoção
+      </a>
+      <a class="nav-item" href="estoque.html">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><rect x="3" y="10" width="7" height="10" rx="1" stroke="currentColor" stroke-width="2"/><rect x="14" y="6" width="7" height="14" rx="1" stroke="currentColor" stroke-width="2"/></svg>
+        Estoque
+      </a>
+      <a class="nav-item" href="financeiro.html">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/><path d="M12 7v10M9.5 9.5c0-1.1 1.1-2 2.5-2s2.5.75 2.5 1.9c0 2.6-5 1.4-5 4 0 1.15 1.1 1.9 2.5 1.9s2.5-.9 2.5-2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        Financeiro
+      </a>
+      <a class="nav-item" href="graficos.html">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M4 20V4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M4 20h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><rect x="7.5" y="11" width="3" height="6" rx="0.8" stroke="currentColor" stroke-width="1.8"/><rect x="12.5" y="7" width="3" height="10" rx="0.8" stroke="currentColor" stroke-width="1.8"/><rect x="17.5" y="13" width="3" height="4" rx="0.8" stroke="currentColor" stroke-width="1.8"/></svg>
+        Gráficos
+      </a>
+      <a class="nav-item active" href="analises.html">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M4 6h10M4 12h14M4 18h7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="19" cy="17" r="2.5" stroke="currentColor" stroke-width="1.8"/><path d="M21 19.5l1.5 1.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        Análises
+      </a>
+      <a class="nav-item" href="vendas.html">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="9" cy="20" r="1.3" fill="currentColor"/><circle cx="17" cy="20" r="1.3" fill="currentColor"/><path d="M3 4h2l2.2 11.2a2 2 0 002 1.8h7.6a2 2 0 002-1.6L20 8H6.2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Vendas
+      </a>
+    </nav>
+
+    <div class="side-foot">
+      <div class="user-chip">
+        <div class="user-avatar">J</div>
+        <div>
+          <div class="user-name">José</div>
+          <div class="user-role">Dono da loja</div>
+        </div>
+      </div>
+      <a class="logout" href="login-mesclado.html">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M16 17l5-5-5-5M21 12H9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Sair
+      </a>
+    </div>
+  </aside>
+
+  <!-- ===== CONTENT ===== -->
+  <div class="content-wrap">
+    <header class="topbar">
+      <div class="greeting">
+        <h1>Análises de produtos</h1>
+        <p>Veja o que mais sai, o que está parado e quanto dinheiro está encalhado no estoque.</p>
+      </div>
+      <div class="text-size">
+        <button class="text-btn" id="btnMenor" title="Diminuir o tamanho da letra" aria-label="Diminuir o tamanho da letra">A-</button>
+        <span>Letra</span>
+        <button class="text-btn" id="btnMaior" title="Aumentar o tamanho da letra" aria-label="Aumentar o tamanho da letra">A+</button>
+      </div>
+    </header>
+
+    <main class="dashboard">
+
+      <div class="abas" role="tablist" aria-label="Escolha a análise">
+        <button class="aba-btn" role="tab" id="tab-vendidos"  aria-controls="aba-vendidos"  aria-selected="true"  data-aba="vendidos">Mais vendidos</button>
+        <button class="aba-btn" role="tab" id="tab-parados"   aria-controls="aba-parados"   aria-selected="false" data-aba="parados" tabindex="-1">Parados <span class="aba-badge" id="badgeParados" hidden></span></button>
+        <button class="aba-btn" role="tab" id="tab-reposicao" aria-controls="aba-reposicao" aria-selected="false" data-aba="reposicao" tabindex="-1">Reposição <span class="aba-badge" id="badgeRepor" hidden></span></button>
+      </div>
+
+      <div class="aba" id="aba-vendidos" role="tabpanel" aria-labelledby="tab-vendidos">
+      <div class="vistas" role="group" aria-label="Período da análise">
+        <button class="vista-btn" data-dias="7"  aria-pressed="false">Últimos 7 dias</button>
+        <button class="vista-btn" data-dias="15" aria-pressed="false">15 dias</button>
+        <button class="vista-btn" data-dias="30" aria-pressed="true">30 dias</button>
+        <button class="vista-btn" data-dias="90" aria-pressed="false">90 dias</button>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon green"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 01-10 0V4z" stroke="#1F4D3A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M7 6H4v1a3 3 0 003 3M17 6h3v1a3 3 0 01-3 3" stroke="#1F4D3A" stroke-width="2" stroke-linecap="round"/></svg></div>
+          <div class="stat-value pequeno" id="stTop">—</div>
+          <div class="stat-label">Mais vendido (unidades)</div>
+          <div class="stat-extra" id="stTopExtra">&nbsp;</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon blue"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="#2C6B4F" stroke-width="2"/><path d="M12 7v10M9.5 9.5c0-1.1 1.1-2 2.5-2s2.5.75 2.5 1.9c0 2.6-5 1.4-5 4 0 1.15 1.1 1.9 2.5 1.9s2.5-.9 2.5-2" stroke="#2C6B4F" stroke-width="1.8" stroke-linecap="round"/></svg></div>
+          <div class="stat-value pequeno" id="stFat">—</div>
+          <div class="stat-label">Maior faturamento</div>
+          <div class="stat-extra" id="stFatExtra">&nbsp;</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon amber"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M3 9l9-5 9 5-9 5-9-5z" stroke="#B8790F" stroke-width="2" stroke-linejoin="round"/><path d="M3 9v7l9 5 9-5V9" stroke="#B8790F" stroke-width="2" stroke-linejoin="round"/></svg></div>
+          <div class="stat-value" id="stUnid">0</div>
+          <div class="stat-label">Unidades vendidas</div>
+          <div class="stat-extra" id="stUnidExtra">&nbsp;</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon blue"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="9" cy="20" r="1.3" fill="#2C6B4F"/><circle cx="17" cy="20" r="1.3" fill="#2C6B4F"/><path d="M3 4h2l2.2 11.2a2 2 0 002 1.8h7.6a2 2 0 002-1.6L20 8H6.2" stroke="#2C6B4F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="stat-value" id="stTotal">0</div>
+          <div class="stat-label">Total vendido</div>
+          <div class="stat-extra" id="stTotalExtra">&nbsp;</div>
+        </div>
+      </div>
+
+      <section class="panel chart-panel" aria-labelledby="tituloRank">
+        <div class="chart-head">
+          <div>
+            <h2 id="tituloRank">Produtos mais vendidos</h2>
+            <div class="chart-sub" id="subRank">&nbsp;</div>
+          </div>
+          <span class="selo" id="selo" hidden>Inclui dados de demonstração</span>
+        </div>
+        <div class="rank-tools" role="group" aria-label="Ordenar o ranking">
+          <span class="rotulo">Ordenar por:</span>
+          <button class="vista-btn mini" data-metrica="qtd"   aria-pressed="true">Unidades vendidas</button>
+          <button class="vista-btn mini" data-metrica="valor" aria-pressed="false">Faturamento</button>
+        </div>
+        <ol class="rank-list" id="rankList"></ol>
+        <ul class="insights" id="insights"></ul>
+      </section>
+      </div>
+
+      <div class="aba" id="aba-parados" role="tabpanel" aria-labelledby="tab-parados" hidden>
+      <div class="vistas" role="group" aria-label="Período da análise">
+        <button class="vista-btn" data-dias="7"  aria-pressed="false">Últimos 7 dias</button>
+        <button class="vista-btn" data-dias="15" aria-pressed="false">15 dias</button>
+        <button class="vista-btn" data-dias="30" aria-pressed="true">30 dias</button>
+        <button class="vista-btn" data-dias="90" aria-pressed="false">90 dias</button>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon red"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="#E8543A" stroke-width="2"/><path d="M12 7v5l3 2" stroke="#E8543A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="stat-value" id="stParados">0</div>
+          <div class="stat-label">Produtos parados</div>
+          <div class="stat-extra" id="stParadosExtra">&nbsp;</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon amber"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="#2C6B4F" stroke-width="2"/><path d="M12 7v10M9.5 9.5c0-1.1 1.1-2 2.5-2s2.5.75 2.5 1.9c0 2.6-5 1.4-5 4 0 1.15 1.1 1.9 2.5 1.9s2.5-.9 2.5-2" stroke="#2C6B4F" stroke-width="1.8" stroke-linecap="round"/></svg></div>
+          <div class="stat-value" id="stParadoValor">0</div>
+          <div class="stat-label">Dinheiro parado</div>
+          <div class="stat-extra" id="stParadoValorExtra">&nbsp;</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon green"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M3 9l9-5 9 5-9 5-9-5z" stroke="#B8790F" stroke-width="2" stroke-linejoin="round"/><path d="M3 9v7l9 5 9-5V9" stroke="#B8790F" stroke-width="2" stroke-linejoin="round"/></svg></div>
+          <div class="stat-value pequeno" id="stParadoTop">—</div>
+          <div class="stat-label">Mais dinheiro parado</div>
+          <div class="stat-extra" id="stParadoTopExtra">&nbsp;</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon blue"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 3l10 18H2L12 3z" stroke="#E8543A" stroke-width="2" stroke-linejoin="round"/><path d="M12 10v5M12 18v.5" stroke="#E8543A" stroke-width="2" stroke-linecap="round"/></svg></div>
+          <div class="stat-value" id="stNunca">0</div>
+          <div class="stat-label">Nunca venderam</div>
+          <div class="stat-extra" id="stNuncaExtra">&nbsp;</div>
+        </div>
+      </div>
+
+      <section class="panel chart-panel" aria-labelledby="tituloParados">
+        <div class="chart-head">
+          <div>
+            <h2 id="tituloParados">Produtos parados</h2>
+            <div class="chart-sub" id="subParados">&nbsp;</div>
+          </div>
+        </div>
+        <div id="blocoParados"></div>
+      </section>
+      </div>
+
+      <div class="aba" id="aba-reposicao" role="tabpanel" aria-labelledby="tab-reposicao" hidden>
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon amber"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="9" cy="20" r="1.3" fill="#2C6B4F"/><circle cx="17" cy="20" r="1.3" fill="#2C6B4F"/><path d="M3 4h2l2.2 11.2a2 2 0 002 1.8h7.6a2 2 0 002-1.6L20 8H6.2" stroke="#2C6B4F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="stat-value" id="stRepor">0</div>
+          <div class="stat-label">Produtos para repor</div>
+          <div class="stat-extra" id="stReporExtra">&nbsp;</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon red"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 3l10 18H2L12 3z" stroke="#E8543A" stroke-width="2" stroke-linejoin="round"/><path d="M12 10v5M12 18v.5" stroke="#E8543A" stroke-width="2" stroke-linecap="round"/></svg></div>
+          <div class="stat-value" id="stUrgentes">0</div>
+          <div class="stat-label">Repor já (até 3 dias)</div>
+          <div class="stat-extra" id="stUrgentesExtra">&nbsp;</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon red"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M6 13l6 6 6-6" stroke="#E8543A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="stat-value" id="stEsgotados">0</div>
+          <div class="stat-label">Esgotados ou vencidos</div>
+          <div class="stat-extra" id="stEsgotadosExtra">&nbsp;</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon green"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M3 9l9-5 9 5-9 5-9-5z" stroke="#B8790F" stroke-width="2" stroke-linejoin="round"/><path d="M3 9v7l9 5 9-5V9" stroke="#B8790F" stroke-width="2" stroke-linejoin="round"/></svg></div>
+          <div class="stat-value" id="stComprar">0</div>
+          <div class="stat-label">Unidades a comprar</div>
+          <div class="stat-extra" id="stComprarExtra">&nbsp;</div>
+        </div>
+      </div>
+
+      <section class="panel chart-panel" aria-labelledby="tituloRepor">
+        <div class="chart-head">
+          <div>
+            <h2 id="tituloRepor">Sugestão de reposição</h2>
+            <div class="chart-sub" id="subRepor">&nbsp;</div>
+          </div>
+        </div>
+        <div class="rank-tools" role="group" aria-label="Quantos dias de venda cobrir">
+          <span class="rotulo">Comprar para cobrir:</span>
+          <button class="vista-btn mini" data-cobertura="7"  aria-pressed="false">7 dias</button>
+          <button class="vista-btn mini" data-cobertura="15" aria-pressed="true">15 dias</button>
+          <button class="vista-btn mini" data-cobertura="30" aria-pressed="false">30 dias</button>
+        </div>
+        <div id="blocoRepor"></div>
+      </section>
+      </div>
+
+      <section class="panel demo-panel" aria-labelledby="tituloDemo">
+        <h2 id="tituloDemo">Dados de demonstração</h2>
+        <p>Gera cerca de 6 meses de vendas simuladas, produto por produto, usando os produtos que você já cadastrou. Alguns produtos ficam "parados" de propósito, para você ver a análise funcionando. Os dados ficam guardados à parte: não mexem no estoque, no Início nem no Financeiro. Nos dias em que existir venda real, vale a venda real. Se ainda não houver vendas simuladas por dia, elas também são criadas para a página Gráficos.</p>
+        <div class="demo-status" id="demoStatus">Nenhum dado de demonstração salvo.</div>
+        <div class="demo-actions">
+          <button class="demo-btn primario" id="btnGerarDemo" type="button">Gerar dados de demonstração</button>
+          <button class="demo-btn secundario" id="btnRemoverDemo" type="button">Remover dados de demonstração</button>
+          <label class="check-demo"><input type="checkbox" id="chkMostrarDemo" checked> Mostrar nas análises</label>
+        </div>
+        <div class="msg-demo" id="msgDemo" role="status"></div>
+      </section>
+
+    </main>
+  </div>
+
+</div>
+
+<script>
+  // ===== Tamanho da letra (acessibilidade) =====
+  let scale = 1;
+  const root = document.documentElement;
+  const minScale = 1, maxScale = 1.45, step = 0.15;
+  document.getElementById('btnMaior').addEventListener('click', () => {
+    scale = Math.min(maxScale, scale + step);
+    root.style.setProperty('--text-scale', scale);
+  });
+  document.getElementById('btnMenor').addEventListener('click', () => {
+    scale = Math.max(minScale, scale - step);
+    root.style.setProperty('--text-scale', scale);
+  });
+
+  // ===== Nome de quem fez login no menu lateral =====
+  (function(){
+    const nome = (localStorage.getItem('usuarioNome') || '').trim();
+    if(!nome) return;
+    const primeiro = nome.split(/\s+/)[0];
+    document.querySelector('.user-name').textContent = primeiro;
+    document.querySelector('.user-avatar').textContent = primeiro.charAt(0).toUpperCase();
+  })();
+
+  // ===== Constantes e utilitários =====
+  const CHAVE_VENDAS = 'vendasMercadinho';              // vendas reais
+  const CHAVE_PRODUTOS = 'produtosMercadinho';          // produtos cadastrados
+  const CHAVE_DEMO_DIAS = 'vendasDemoMercadinho';       // simulação por dia (usada em Gráficos)
+  const CHAVE_DEMO_PROD = 'vendasProdutosDemoMercadinho'; // simulação por produto (usada aqui)
+  const CHAVE_MOSTRAR_DEMO = 'graficosMostrarDemo';     // "1" ou "0" (vale para as duas páginas)
+  const DIAS_DEMO = 190;                                // histórico simulado (dá para comparar com 90 dias anteriores)
+  const LIMITE_RANKING = 10;
+  const LIMITE_PARADOS = 12;
+
+  const dois = n => String(n).padStart(2, '0');
+  function dataLocal(d){ return d.getFullYear() + '-' + dois(d.getMonth() + 1) + '-' + dois(d.getDate()); }
+  function paraData(t){ const [a, m, d] = t.split('-').map(Number); return new Date(a, m - 1, d); }
+  function somarDias(d, n){ const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() + n); return x; }
+  function formatarMoeda(v){ return v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }); }
+  function escapar(t){ return String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+  const norm = t => String(t || '').trim().toLowerCase();
+  const fmtInt = n => Math.round(n).toLocaleString('pt-BR');
+
+  function lerJson(chave){
+    try{ const s = localStorage.getItem(chave); return s === null ? null : JSON.parse(s); }catch(e){ return null; }
+  }
+  function mostrarDemoLigado(){
+    try{ return localStorage.getItem(CHAVE_MOSTRAR_DEMO) !== '0'; }catch(e){ return true; }
+  }
+  function carregarProdutos(){
+    const l = lerJson(CHAVE_PRODUTOS);
+    return Array.isArray(l) ? l : [];
+  }
+  function carregarVendas(){
+    const l = lerJson(CHAVE_VENDAS);
+    return Array.isArray(l) ? l : [];
+  }
+  function carregarDemoProd(){
+    const d = lerJson(CHAVE_DEMO_PROD);
+    return (d && d.dias && typeof d.dias === 'object') ? d : null;
+  }
+
+  // ===== Estado da tela =====
+  let periodo = 30;          // dias analisados
+  let metrica = 'qtd';       // 'qtd' ou 'valor'
+  let verTodosParados = false;
+
+  // ===== Monta "dia -> lista de itens vendidos" =====
+  // Em dia com venda real, vale a real; senão, vale a simulada (se estiver ligada).
+  function montarItensPorDia(){
+    const mapa = new Map();
+    carregarVendas().forEach(v => {
+      if(!v.data) return;
+      const lista = mapa.get(v.data) || [];
+      (v.itens || []).forEach(i => {
+        if(!i.nome) return;
+        lista.push({ nome: String(i.nome), qtd: Number(i.quantidade) || 0, valor: Number(i.valor) || 0 });
+      });
+      mapa.set(v.data, lista);
+    });
+    const reais = new Set(mapa.keys());
+    let temDemo = false;
+    const demo = carregarDemoProd();
+    if(demo && mostrarDemoLigado()){
+      Object.keys(demo.dias).forEach(data => {
+        if(reais.has(data)) return;
+        mapa.set(data, demo.dias[data].map(([n, q, v]) => ({ nome: n, qtd: q, valor: v })));
+        temDemo = true;
+      });
+    }
+    return { mapa, temDemo };
+  }
+
+  // Soma, por produto, tudo o que foi vendido entre duas datas (inclusive)
+  function agregar(mapa, ini, fim){
+    const r = new Map();
+    for(let d = ini; d <= fim; d = somarDias(d, 1)){
+      const lista = mapa.get(dataLocal(d));
+      if(!lista) continue;
+      lista.forEach(i => {
+        const k = norm(i.nome);
+        const e = r.get(k) || { k: k, nome: i.nome, qtd: 0, valor: 0 };
+        e.qtd += i.qtd; e.valor += i.valor;
+        r.set(k, e);
+      });
+    }
+    return r;
+  }
+
+  // Data da última venda de cada produto (em todo o histórico)
+  function ultimaVenda(mapa){
+    const r = new Map();
+    mapa.forEach((lista, data) => {
+      lista.forEach(i => {
+        if(i.qtd <= 0) return;
+        const k = norm(i.nome);
+        if(!r.has(k) || data > r.get(k)) r.set(k, data);
+      });
+    });
+    return r;
+  }
+
+  // ===== Desenho da tela =====
+  function chipVariacao(atual, antes, temBase){
+    if(!temBase) return '';
+    if(!antes) return '<span class="sobe">novo</span>';
+    const pct = Math.round((atual - antes) / antes * 100);
+    if(pct === 0) return '<span>igual ao anterior</span>';
+    return pct > 0 ? '<span class="sobe">▲ ' + pct + '% vs. anterior</span>'
+                   : '<span class="desce">▼ ' + Math.abs(pct) + '% vs. anterior</span>';
+  }
+
+  function atualizarTela(){
+    const { mapa, temDemo } = montarItensPorDia();
+    const hoje = new Date(); hoje.setHours(0, 0, 0, 0);
+    const N = periodo;
+    const iniAtual = somarDias(hoje, -(N - 1));
+    const atual = agregar(mapa, iniAtual, hoje);
+    const anterior = agregar(mapa, somarDias(hoje, -(2 * N - 1)), somarDias(hoje, -N));
+    const temBase = Array.from(anterior.values()).some(e => e.qtd > 0);
+
+    const lista = Array.from(atual.values()).filter(e => e.qtd > 0);
+    const totalUnid = lista.reduce((s, e) => s + e.qtd, 0);
+    const totalValor = lista.reduce((s, e) => s + e.valor, 0);
+
+    document.getElementById('selo').hidden = !temDemo;
+    document.querySelectorAll('[data-dias]').forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.dias) === N)));
+    document.querySelectorAll('[data-metrica]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.metrica === metrica)));
+
+    // --- cartões
+    const porQtd = lista.slice().sort((a, b) => b.qtd - a.qtd || b.valor - a.valor);
+    const porValor = lista.slice().sort((a, b) => b.valor - a.valor || b.qtd - a.qtd);
+    document.getElementById('stTop').textContent = porQtd.length ? porQtd[0].nome : '—';
+    document.getElementById('stTopExtra').textContent = porQtd.length ? fmtInt(porQtd[0].qtd) + ' unidades vendidas' : 'Sem vendas no período';
+    document.getElementById('stFat').textContent = porValor.length ? porValor[0].nome : '—';
+    document.getElementById('stFatExtra').textContent = porValor.length ? formatarMoeda(porValor[0].valor) + ' em vendas' : 'Sem vendas no período';
+    document.getElementById('stUnid').textContent = fmtInt(totalUnid);
+    document.getElementById('stUnidExtra').textContent = lista.length + ' produto(s) diferente(s)';
+    document.getElementById('stTotal').textContent = formatarMoeda(totalValor);
+    document.getElementById('stTotalExtra').textContent = 'média de ' + formatarMoeda(totalValor / N) + ' por dia';
+
+    // --- ranking
+    document.getElementById('subRank').textContent = 'Últimos ' + N + ' dias (inclui hoje). A comparação é com os ' + N + ' dias anteriores.';
+    const ordenada = metrica === 'qtd' ? porQtd : porValor;
+    const topo = ordenada.slice(0, LIMITE_RANKING);
+    const rank = document.getElementById('rankList');
+    if(!topo.length){
+      rank.innerHTML = '<li class="vazio">Ainda não há vendas neste período. Registre vendas na página Vendas ou gere os dados de demonstração abaixo.</li>';
+    }else{
+      const maximo = topo[0][metrica] || 1;
+      const classes = new Map(carregarProdutos().map(p => [norm(p.nome), p.classe || '']));
+      rank.innerHTML = topo.map((e, i) => {
+        const ant = anterior.get(e.k);
+        const antes = ant ? ant[metrica] : 0;
+        const largura = Math.max(2, Math.round(e[metrica] / maximo * 100));
+        const valorPrincipal = metrica === 'qtd' ? fmtInt(e.qtd) + ' unid.' : formatarMoeda(e.valor);
+        const valorSec = metrica === 'qtd' ? formatarMoeda(e.valor) : fmtInt(e.qtd) + ' unid.';
+        const classe = classes.get(e.k);
+        return '<li class="rank-row' + (i < 3 ? ' top' : '') + '">'
+          + '<span class="rank-pos">' + (i + 1) + 'º</span>'
+          + '<span class="rank-nome">' + escapar(e.nome) + (classe ? '<small>' + escapar(classe) + '</small>' : '') + '</span>'
+          + '<span class="rank-trilho" role="img" aria-label="' + largura + '% do líder"><span class="rank-fill" style="width:' + largura + '%"></span></span>'
+          + '<span class="rank-valor">' + valorPrincipal + '<small>' + valorSec + '</small></span>'
+          + '<span class="rank-var">' + chipVariacao(e[metrica], antes, temBase) + '</span>'
+          + '</li>';
+      }).join('');
+    }
+
+    // --- observações
+    const obs = [];
+    if(porValor.length >= 3 && totalValor > 0){
+      const top3 = porValor.slice(0, 3).reduce((s, e) => s + e.valor, 0);
+      obs.push('<li>Os 3 produtos que mais faturam respondem por <strong>' + Math.round(top3 / totalValor * 100) + '%</strong> de tudo o que foi vendido no período.</li>');
+    }
+    if(temBase){
+      const comp = lista.map(e => {
+        const a = anterior.get(e.k);
+        return (a && a.qtd >= 5) ? { nome: e.nome, pct: Math.round((e.qtd - a.qtd) / a.qtd * 100) } : null;
+      }).filter(Boolean);
+      if(comp.length){
+        comp.sort((a, b) => b.pct - a.pct);
+        const sobe = comp[0], desce = comp[comp.length - 1];
+        if(sobe.pct >= 15) obs.push('<li>Quem mais cresceu: <strong>' + escapar(sobe.nome) + '</strong> <span class="sobe">▲ ' + sobe.pct + '%</span> em unidades.</li>');
+        if(desce.pct <= -15) obs.push('<li>Quem mais caiu: <strong>' + escapar(desce.nome) + '</strong> <span class="desce">▼ ' + Math.abs(desce.pct) + '%</span> em unidades.</li>');
+      }
+    }
+    if(!temBase && lista.length) obs.push('<li class="nota">Ainda não há vendas nos ' + N + ' dias anteriores, por isso não aparece a comparação.</li>');
+    document.getElementById('insights').innerHTML = obs.join('');
+
+    // --- parados
+    desenharParados(mapa, hoje, iniAtual);
+    desenharReposicao(mapa, hoje);
+  }
+
+  function pintar(id, valor, extra){
+    document.getElementById(id).textContent = valor;
+    document.getElementById(id + 'Extra').innerHTML = extra;
+  }
+  function cartoesParados(n, nExtra, valor, valorExtra, topo, topoExtra, nunca, nuncaExtra){
+    pintar('stParados', n, nExtra);
+    pintar('stParadoValor', valor, valorExtra);
+    pintar('stParadoTop', topo, topoExtra);
+    pintar('stNunca', nunca, nuncaExtra);
+    const b = document.getElementById('badgeParados');
+    const num = parseInt(String(n).replace(/\./g, ''), 10);
+    b.hidden = !(num > 0);
+    b.textContent = num > 0 ? String(num) : '';
+  }
+  function cartoesRepor(n, nExtra, urg, urgExtra, esg, esgExtra, comprar, comprarExtra){
+    pintar('stRepor', n, nExtra);
+    pintar('stUrgentes', urg, urgExtra);
+    pintar('stEsgotados', esg, esgExtra);
+    pintar('stComprar', comprar, comprarExtra);
+    const b = document.getElementById('badgeRepor');
+    const num = parseInt(String(n).replace(/\./g, ''), 10);
+    const nu = parseInt(String(urg).replace(/\./g, ''), 10);
+    b.hidden = !(num > 0);
+    b.textContent = num > 0 ? String(num) : '';
+    b.classList.toggle('urgente', nu > 0);
+  }
+
+  function desenharParados(mapa, hoje, iniAtual){
+    const N = periodo;
+    const bloco = document.getElementById('blocoParados');
+    const sub = document.getElementById('subParados');
+    sub.textContent = 'Produtos com estoque que não venderam nenhuma unidade nos últimos ' + N + ' dias.';
+
+    const ultima = ultimaVenda(mapa);
+    if(!ultima.size){
+      cartoesParados('—', 'Sem vendas registradas', '—', '&nbsp;', '—', '&nbsp;', '—', '&nbsp;');
+      bloco.innerHTML = '<div class="vazio">Ainda não há vendas registradas, então não dá para saber o que está parado. Registre vendas ou gere os dados de demonstração abaixo.</div>';
+      return;
+    }
+
+    const limite = dataLocal(iniAtual);
+    const emEstoque = carregarProdutos().filter(p => p.nome && Number(p.quantidade) > 0);
+    const parados = emEstoque
+      .map(p => {
+        const u = ultima.get(norm(p.nome)) || null;
+        return { p: p, u: u, parado: (Number(p.quantidade) || 0) * (Number(p.preco) || 0) };
+      })
+      .filter(x => !x.u || x.u < limite)
+      .sort((a, b) => b.parado - a.parado);
+
+    const somaParado = parados.reduce((s, x) => s + x.parado, 0);
+    const totalEstoque = emEstoque.reduce((s, p) => s + (Number(p.quantidade) || 0) * (Number(p.preco) || 0), 0);
+    const nuncaVenderam = parados.filter(x => !x.u).length;
+    cartoesParados(
+      fmtInt(parados.length), 'de ' + fmtInt(emEstoque.length) + ' produtos em estoque',
+      formatarMoeda(somaParado), totalEstoque > 0 ? Math.round(somaParado / totalEstoque * 100) + '% do valor do estoque' : '&nbsp;',
+      parados.length ? parados[0].p.nome : '—', parados.length ? formatarMoeda(parados[0].parado) + ' parados' : 'Tudo está girando',
+      fmtInt(nuncaVenderam), 'sem nenhuma venda registrada');
+
+    if(!parados.length){
+      bloco.innerHTML = '<div class="vazio">Nenhum produto parado neste período. Tudo o que tem em estoque vendeu pelo menos uma vez.</div>';
+      return;
+    }
+
+    const mostrar = verTodosParados ? parados : parados.slice(0, LIMITE_PARADOS);
+    const linhas = mostrar.map(x => {
+      let ultimaTxt;
+      if(x.u){
+        const dias = Math.round((hoje - paraData(x.u)) / 86400000);
+        ultimaTxt = '<span class="tag alerta">há ' + dias + ' dias</span><small>' + paraData(x.u).toLocaleDateString('pt-BR') + '</small>';
+      }else{
+        ultimaTxt = '<span class="tag neutro">sem vendas registradas</span>';
+      }
+      return '<tr>'
+        + '<td>' + escapar(x.p.nome) + (x.p.classe ? '<small>' + escapar(x.p.classe) + '</small>' : '') + '</td>'
+        + '<td class="num">' + fmtInt(Number(x.p.quantidade)) + ' unid.</td>'
+        + '<td class="num">' + formatarMoeda(x.parado) + '</td>'
+        + '<td>' + ultimaTxt + '</td>'
+        + '</tr>';
+    }).join('');
+
+    let html = '<div class="aviso-parados"><span><strong>' + fmtInt(parados.length) + '</strong> produto(s) parado(s), somando <strong>' + formatarMoeda(somaParado) + '</strong> no estoque. Uma promoção pode ajudar a girar.</span>'
+             + '<a class="link-btn" href="promocao.html">Ir para Promoção</a></div>'
+             + '<div class="tabela-scroll"><table class="parados-tabela"><thead><tr>'
+             + '<th>Produto</th><th class="num">Em estoque</th><th class="num">Dinheiro parado</th><th>Última venda</th>'
+             + '</tr></thead><tbody>' + linhas + '</tbody></table></div>';
+    if(parados.length > LIMITE_PARADOS){
+      html += '<button class="demo-btn secundario mais-btn" id="btnTodosParados" type="button">'
+            + (verTodosParados ? 'Mostrar menos' : 'Ver todos os ' + parados.length) + '</button>';
+    }
+    bloco.innerHTML = html;
+    const btn = document.getElementById('btnTodosParados');
+    if(btn) btn.addEventListener('click', () => { verTodosParados = !verTodosParados; atualizarTela(); });
+  }
+
+
+  // ===== Sugestão de reposição =====
+  const BASE_DIAS = 30;        // a média diária usa os últimos 30 dias
+  const LIMITE_REPOR = 12;
+  let diasCobertura = 15;
+  let verTodosRepor = false;
+  let textoListaCompra = '';
+
+  function minimoDoProduto(p){
+    const m = p.quantidadeMinima;
+    return (m !== null && m !== undefined && m !== '' && Number.isFinite(Number(m))) ? Number(m) : 5;
+  }
+
+  function copiarTexto(texto){
+    if(navigator.clipboard && window.isSecureContext){
+      return navigator.clipboard.writeText(texto);
+    }
+    return new Promise((ok, falha) => {
+      const ta = document.createElement('textarea');
+      ta.value = texto; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try{ document.execCommand('copy') ? ok() : falha(); }catch(e){ falha(e); }
+      document.body.removeChild(ta);
+    });
+  }
+
+  // Dias até o produto vencer (0 = vence hoje, negativo = já venceu, null = sem validade informada)
+  function diasParaVencer(p, hoje){
+    const v = String(p.validade || '').slice(0, 10);
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(v)) return null;
+    return Math.round((paraData(v) - hoje) / 86400000);
+  }
+
+  function desenharReposicao(mapa, hoje){
+    const bloco = document.getElementById('blocoRepor');
+    document.getElementById('subRepor').textContent = 'Usa a média de vendas dos últimos ' + BASE_DIAS + ' dias e a validade: o que vence antes de ser vendido não conta como estoque. A sugestão cobre ' + diasCobertura + ' dias de venda.';
+    document.querySelectorAll('[data-cobertura]').forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.cobertura) === diasCobertura)));
+
+    let primeira = null;
+    mapa.forEach((l, d) => { if(l.length && (!primeira || d < primeira)) primeira = d; });
+    if(!primeira){
+      textoListaCompra = '';
+      cartoesRepor('—', 'Sem vendas registradas', '—', '&nbsp;', '—', '&nbsp;', '—', '&nbsp;');
+      bloco.innerHTML = '<div class="vazio">Ainda não há vendas registradas, então não dá para calcular a reposição. Registre vendas ou gere os dados de demonstração abaixo.</div>';
+      return;
+    }
+    const histDias = Math.round((hoje - paraData(primeira)) / 86400000) + 1;
+    const base = Math.max(1, Math.min(BASE_DIAS, histDias));
+    const vendidos = agregar(mapa, somarDias(hoje, -(BASE_DIAS - 1)), hoje);
+
+    const itens = [];
+    carregarProdutos().forEach(p => {
+      if(!p.nome) return;
+      const v = vendidos.get(norm(p.nome));
+      if(!v || v.qtd <= 0) return;                       // sem venda recente: está em "parados"
+      const media = v.qtd / base;
+      const estoque = Math.max(0, Number(p.quantidade) || 0);
+      // Validade: só dá para vender até o dia do vencimento (inclusive)
+      const diasVenc = diasParaVencer(p, hoje);
+      const diasValidos = diasVenc === null ? Infinity : Math.max(0, diasVenc + 1);
+      const usavel = Math.min(estoque, media * diasValidos);          // unidades que ainda dá para vender antes de vencer
+      const sobra = Math.max(0, Math.round(estoque - usavel));        // unidades que vencem antes de serem vendidas
+      const comprar = Math.ceil(media * diasCobertura - usavel - 1e-9);
+      if(comprar <= 0) return;                           // já tem o bastante (e dentro da validade)
+      const duracao = estoque / media;
+      itens.push({
+        p: p, media: media, estoque: estoque, comprar: comprar, abaixoMin: estoque <= minimoDoProduto(p),
+        dias: Math.min(duracao, diasValidos), diasVenc: diasVenc, sobra: sobra,
+        limitadoValidade: estoque > 0 && diasValidos < duracao,
+        vencido: estoque > 0 && diasVenc !== null && diasVenc < 0
+      });
+    });
+    itens.sort((a, b) => a.dias - b.dias || b.media - a.media);
+
+    if(!itens.length){
+      textoListaCompra = '';
+      cartoesRepor('0', 'estoque cobre ' + diasCobertura + ' dias', '0', '&nbsp;', '0', '&nbsp;', '0', '&nbsp;');
+      bloco.innerHTML = '<div class="vazio">Nada para repor agora: o estoque de todos os produtos que vendem cobre os próximos ' + diasCobertura + ' dias, dentro da validade.</div>';
+      return;
+    }
+
+    const urgentes = itens.filter(x => x.dias <= 3).length;
+    const esgotados = itens.filter(x => x.estoque === 0 || x.vencido).length;
+    const totalComprar = itens.reduce((s, x) => s + x.comprar, 0);
+    cartoesRepor(fmtInt(itens.length), 'para cobrir ' + diasCobertura + ' dias de venda',
+                 fmtInt(urgentes), 'duram menos de 3 dias',
+                 fmtInt(esgotados), esgotados ? 'acabaram ou venceram' : 'nenhum por enquanto',
+                 fmtInt(totalComprar), 'somando todos os itens');
+    textoListaCompra = 'Lista de compras - ' + hoje.toLocaleDateString('pt-BR') + '\n'
+      + itens.map(x => '- ' + x.p.nome + ': comprar ' + fmtInt(x.comprar) + ' unid. (em estoque: ' + fmtInt(x.estoque)
+          + (x.vencido ? ', VENCIDO' : (x.sobra ? ', ' + fmtInt(x.sobra) + ' vencem antes de vender' : '')) + ')').join('\n');
+
+    const fmtMedia = m => m >= 10 ? fmtInt(m) : m.toLocaleString('pt-BR', { maximumFractionDigits: 1 });
+    const mostrar = verTodosRepor ? itens : itens.slice(0, LIMITE_REPOR);
+    const linhas = mostrar.map(x => {
+      let tag;
+      if(x.vencido)               tag = '<span class="tag alerta">vencido</span>';
+      else if(x.estoque === 0)    tag = '<span class="tag alerta">esgotado</span>';
+      else if(x.dias <= 3)        tag = '<span class="tag alerta">repor já</span>';
+      else if(x.limitadoValidade) tag = '<span class="tag aviso">vence antes</span>';
+      else if(x.dias <= 7)        tag = '<span class="tag aviso">em breve</span>';
+      else                        tag = '<span class="tag neutro">planejar</span>';
+      let dura = x.estoque === 0 ? 'acabou' : (x.vencido ? 'vencido' : (x.dias < 1 ? 'menos de 1 dia' : '~' + Math.floor(x.dias) + ' dia(s)'));
+      if(x.limitadoValidade && !x.vencido) dura += '<small>limitado pela validade</small>';
+      let venc = '';
+      if(x.diasVenc !== null && x.estoque > 0){
+        const dv = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() + x.diasVenc);
+        venc = (x.diasVenc < 0 ? 'venceu em ' : 'vence em ') + dv.toLocaleDateString('pt-BR');
+      }
+      const detalhe = [x.p.classe || '', x.abaixoMin ? 'abaixo do mínimo' : '', venc].filter(Boolean).join(' · ');
+      return '<tr>'
+        + '<td>' + escapar(x.p.nome) + (detalhe ? '<small>' + escapar(detalhe) + '</small>' : '') + '</td>'
+        + '<td class="num">' + fmtInt(x.estoque) + ' unid.</td>'
+        + '<td class="num">' + fmtMedia(x.media) + '/dia</td>'
+        + '<td class="num">' + dura + '</td>'
+        + '<td class="num"><strong>' + fmtInt(x.comprar) + ' unid.</strong>'
+        + (x.sobra && !x.vencido ? '<small>' + fmtInt(x.sobra) + ' vencem antes de vender</small>' : '')
+        + (x.vencido ? '<small>retire o estoque vencido</small>' : '') + '</td>'
+        + '<td>' + tag + '</td>'
+        + '</tr>';
+    }).join('');
+
+    let html = '<div class="aviso-parados"><span><strong>' + fmtInt(itens.length) + '</strong> produto(s) para repor'
+             + (urgentes ? ', sendo <strong>' + fmtInt(urgentes) + '</strong> com menos de 3 dias de estoque' : '') + '.</span>'
+             + '<span class="repor-acoes"><span class="msg-copia" id="msgCopia" role="status"></span>'
+             + '<button class="link-btn botao" id="btnCopiarLista" type="button">Copiar lista de compras</button></span></div>';
+    if(histDias < 7) html += '<div class="vazio" style="padding:0.4rem 0 0.8rem;text-align:left;font-size:0.85rem">Há poucos dias de vendas registrados (' + histDias + '); as sugestões ficam mais precisas com o tempo.</div>';
+    html += '<div class="tabela-scroll"><table class="parados-tabela repor-tabela"><thead><tr>'
+          + '<th>Produto</th><th class="num">Em estoque</th><th class="num">Vende por dia</th><th class="num">Estoque dura</th><th class="num">Comprar</th><th>Situação</th>'
+          + '</tr></thead><tbody>' + linhas + '</tbody></table></div>';
+    if(itens.length > LIMITE_REPOR){
+      html += '<button class="demo-btn secundario mais-btn" id="btnTodosRepor" type="button">'
+            + (verTodosRepor ? 'Mostrar menos' : 'Ver todos os ' + itens.length) + '</button>';
+    }
+    bloco.innerHTML = html;
+
+    document.getElementById('btnCopiarLista').addEventListener('click', () => {
+      const msg = document.getElementById('msgCopia');
+      copiarTexto(textoListaCompra).then(() => {
+        msg.classList.remove('erro'); msg.textContent = 'Lista copiada!';
+      }).catch(() => {
+        msg.classList.add('erro'); msg.textContent = 'Não consegui copiar neste navegador.';
+      });
+    });
+    const t = document.getElementById('btnTodosRepor');
+    if(t) t.addEventListener('click', () => { verTodosRepor = !verTodosRepor; atualizarTela(); });
+  }
+
+  document.querySelectorAll('[data-cobertura]').forEach(b => b.addEventListener('click', () => {
+    diasCobertura = Number(b.dataset.cobertura); verTodosRepor = false; atualizarTela();
+  }));
+
+  document.querySelectorAll('[data-dias]').forEach(b => b.addEventListener('click', () => {
+    periodo = Number(b.dataset.dias); verTodosParados = false; atualizarTela();
+  }));
+  document.querySelectorAll('[data-metrica]').forEach(b => b.addEventListener('click', () => {
+    metrica = b.dataset.metrica; atualizarTela();
+  }));
+
+  // ===== Dados de demonstração =====
+  function criarAleatorio(semente){
+    let a = semente >>> 0;
+    return function(){
+      a = (a + 0x6D2B79F5) >>> 0;
+      let t = a;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  const MULT_SEMANA = [0.92, 0.72, 0.80, 0.86, 0.96, 1.22, 1.38];
+  const MULT_MES    = [0.86, 0.84, 0.95, 1.00, 1.06, 1.08, 0.97, 0.95, 0.97, 1.03, 1.10, 1.36];
+
+  // Mesma simulação "por dia" da página Gráficos (mesma semente = mesmos números)
+  function gerarDiasDemo(){
+    const hoje = new Date(); hoje.setHours(0, 0, 0, 0);
+    const inicio = new Date(hoje.getFullYear() - 4, 0, 1);
+    const ontem = somarDias(hoje, -1);
+    const alea = criarAleatorio(20261127);
+    const dias = [];
+    let indice = 0;
+    for(let d = new Date(inicio); d <= ontem; d = somarDias(d, 1), indice++){
+      const dow = d.getDay(), mes = d.getMonth(), dia = d.getDate();
+      let alvo = 1150 * MULT_SEMANA[dow] * MULT_MES[mes] * Math.pow(1.07, indice / 365);
+      alvo *= 0.82 + alea() * 0.36;
+      if(alea() < 0.05) alvo *= 0.55;
+      if(mes === 11 && dia === 24) alvo *= 1.35;
+      if(mes === 11 && dia === 25) alvo *= 0.25;
+      if(mes === 11 && dia === 31) alvo *= 1.25;
+      if(mes === 0 && dia === 1)   alvo *= 0.30;
+      if(mes === 4 && dow === 0 && dia >= 8 && dia <= 14) alvo *= 1.30;
+      const vendas = Math.max(1, Math.round(alvo / (78 + alea() * 40)));
+      dias.push([dataLocal(d), Math.round(alvo * 100) / 100, vendas]);
+    }
+    return dias;
+  }
+
+  // Divide o total de cada dia entre os produtos cadastrados.
+  // Cada produto tem popularidade, tendência (sobe/desce) e alguns "param" de vender.
+  function gerarProdutosDemo(produtos, totaisPorDia){
+    const hoje = new Date(); hoje.setHours(0, 0, 0, 0);
+    const alea = criarAleatorio(73110);
+
+    const perfis = produtos.map(p => {
+      const r = alea();
+      const peso = 0.5 + Math.pow(alea(), 1.6) * 4;      // uns vendem mais, outros menos (sem exagero)
+      let parouHa = null, nunca = false;
+      if(r < 0.10) nunca = true;                          // nunca vendeu
+      else if(r < 0.28) parouHa = 12 + Math.floor(alea() * 120); // parou de vender há X dias
+      const tend = (alea() - 0.35) * 1.4;                 // tendência: de -49% a +91% ao longo do período
+      return { p: p, peso: peso, parouHa: parouHa, nunca: nunca, tend: tend };
+    });
+    // Garante exemplos para mostrar a análise de parados
+    if(perfis.length >= 4 && !perfis.some(x => x.parouHa || x.nunca)) perfis[perfis.length - 2].parouHa = 30;
+    if(perfis.length >= 6 && !perfis.some(x => x.nunca)){ const u = perfis[perfis.length - 1]; u.nunca = true; u.parouHa = null; }
+
+    const dias = {};
+    for(let k = DIAS_DEMO - 1; k >= 0; k--){
+      const atras = k + 1;                                // 1 = ontem
+      const d = somarDias(hoje, -atras);
+      const data = dataLocal(d);
+      const frac = (DIAS_DEMO - 1 - k) / (DIAS_DEMO - 1);  // 0 = mais antigo, 1 = mais recente
+      let total = totaisPorDia.get(data);
+      if(total === undefined) total = 1150 * MULT_SEMANA[d.getDay()] * (0.82 + alea() * 0.36);
+
+      const ativos = perfis.filter(x => !x.nunca && !(x.parouHa && atras < x.parouHa));
+      if(!ativos.length) continue;
+      // a popularidade vale para as UNIDADES (produto caro não vende tanto quanto produto barato por causa do preço)
+      const brutos = ativos.map(x => x.peso * Number(x.p.preco) * (1 + x.tend * (frac - 0.5)) * (0.5 + alea()));
+      const soma = brutos.reduce((s, v) => s + v, 0);
+
+      const itens = [];
+      ativos.forEach((x, i) => {
+        const preco = Number(x.p.preco);
+        const valorAlvo = total * brutos[i] / soma;
+        const q = Math.floor(valorAlvo / preco + alea());
+        if(q > 0) itens.push([x.p.nome, q, Math.round(q * preco * 100) / 100]);
+      });
+      if(itens.length) dias[data] = itens;
+    }
+    return dias;
+  }
+
+  function mostrarMsgDemo(texto, erro){
+    const el = document.getElementById('msgDemo');
+    el.textContent = texto;
+    el.classList.toggle('erro', !!erro);
+  }
+
+  function atualizarPainelDemo(){
+    const demo = carregarDemoProd();
+    const datas = demo ? Object.keys(demo.dias).sort() : [];
+    const status = document.getElementById('demoStatus');
+    if(datas.length){
+      const nomes = new Set();
+      datas.forEach(d => demo.dias[d].forEach(i => nomes.add(norm(i[0]))));
+      status.textContent = datas.length.toLocaleString('pt-BR') + ' dias simulados (' + paraData(datas[0]).toLocaleDateString('pt-BR')
+                         + ' a ' + paraData(datas[datas.length - 1]).toLocaleDateString('pt-BR') + '), com ' + nomes.size + ' produto(s) vendido(s).';
+    }else{
+      status.textContent = 'Nenhum dado de demonstração salvo.';
+    }
+    document.getElementById('btnRemoverDemo').disabled = !datas.length;
+    document.getElementById('chkMostrarDemo').disabled = !datas.length;
+    document.getElementById('chkMostrarDemo').checked = mostrarDemoLigado();
+  }
+
+  document.getElementById('btnGerarDemo').addEventListener('click', () => {
+    const produtos = carregarProdutos().filter(p => p.nome && Number(p.preco) > 0);
+    if(!produtos.length){
+      mostrarMsgDemo('Cadastre alguns produtos na página Produtos antes de gerar a demonstração.', true);
+      return;
+    }
+    try{
+      let existentes = lerJson(CHAVE_DEMO_DIAS);
+      if(!(existentes && Array.isArray(existentes.dias) && existentes.dias.length)){
+        existentes = { versao: 1, gerado: dataLocal(new Date()), dias: gerarDiasDemo() };
+        localStorage.setItem(CHAVE_DEMO_DIAS, JSON.stringify(existentes));
+      }
+      const totais = new Map(existentes.dias.map(x => [x[0], x[1]]));
+      const dias = gerarProdutosDemo(produtos, totais);
+      localStorage.setItem(CHAVE_DEMO_PROD, JSON.stringify({ versao: 1, gerado: dataLocal(new Date()), dias: dias }));
+      localStorage.setItem(CHAVE_MOSTRAR_DEMO, '1');
+      mostrarMsgDemo('Pronto! ' + Object.keys(dias).length + ' dias de vendas por produto foram criados.', false);
+    }catch(e){
+      mostrarMsgDemo('Não foi possível salvar os dados de demonstração neste navegador.', true);
+      return;
+    }
+    verTodosParados = false;
+    atualizarPainelDemo();
+    atualizarTela();
+  });
+
+  document.getElementById('btnRemoverDemo').addEventListener('click', () => {
+    if(!window.confirm('Remover os dados de demonstração (aqui e na página Gráficos)? As vendas reais não serão apagadas.')) return;
+    try{ localStorage.removeItem(CHAVE_DEMO_PROD); localStorage.removeItem(CHAVE_DEMO_DIAS); }catch(e){}
+    mostrarMsgDemo('Dados de demonstração removidos. As vendas reais continuam intactas.', false);
+    atualizarPainelDemo();
+    atualizarTela();
+  });
+
+  document.getElementById('chkMostrarDemo').addEventListener('change', e => {
+    try{ localStorage.setItem(CHAVE_MOSTRAR_DEMO, e.target.checked ? '1' : '0'); }catch(err){}
+    mostrarMsgDemo('', false);
+    atualizarTela();
+  });
+
+  // ===== Início e atualização automática =====
+  // ===== Abas: Mais vendidos / Parados / Reposição =====
+  const ABAS = ['vendidos', 'parados', 'reposicao'];
+  function mostrarAba(nome, focar){
+    if(!ABAS.includes(nome)) nome = 'vendidos';
+    ABAS.forEach(a => {
+      document.getElementById('aba-' + a).hidden = (a !== nome);
+      const b = document.getElementById('tab-' + a);
+      b.setAttribute('aria-selected', String(a === nome));
+      b.tabIndex = (a === nome) ? 0 : -1;
+    });
+    try{ localStorage.setItem('analisesAba', nome); }catch(e){}
+    try{ history.replaceState(null, '', '#' + nome); }catch(e){}
+    if(focar) document.getElementById('tab-' + nome).focus();
+  }
+  document.querySelectorAll('[data-aba]').forEach(b => {
+    b.addEventListener('click', () => mostrarAba(b.dataset.aba, false));
+    b.addEventListener('keydown', e => {
+      const i = ABAS.indexOf(b.dataset.aba);
+      if(e.key === 'ArrowRight'){ e.preventDefault(); mostrarAba(ABAS[(i + 1) % ABAS.length], true); }
+      if(e.key === 'ArrowLeft'){ e.preventDefault(); mostrarAba(ABAS[(i + ABAS.length - 1) % ABAS.length], true); }
+    });
+  });
+  (function(){
+    let inicial = (location.hash || '').replace('#', '');
+    if(!ABAS.includes(inicial)){ try{ inicial = localStorage.getItem('analisesAba') || ''; }catch(e){ inicial = ''; } }
+    mostrarAba(ABAS.includes(inicial) ? inicial : 'vendidos', false);
+  })();
+
+  window.addEventListener('hashchange', () => {
+    const h = (location.hash || '').replace('#', '');
+    if(ABAS.includes(h)) mostrarAba(h, false);
+  });
+
+  function tudo(){ atualizarPainelDemo(); atualizarTela(); }
+  tudo();
+  window.addEventListener('storage', e => {
+    if([CHAVE_VENDAS, CHAVE_PRODUTOS, CHAVE_DEMO_DIAS, CHAVE_DEMO_PROD, CHAVE_MOSTRAR_DEMO].includes(e.key) || e.key === null) tudo();
+  });
+  window.addEventListener('pageshow', e => { if(e.persisted) tudo(); });
+  document.addEventListener('visibilitychange', () => { if(!document.hidden) tudo(); });
+</script>
+
+</body></html>
